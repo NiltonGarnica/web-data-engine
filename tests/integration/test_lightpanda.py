@@ -5,6 +5,9 @@ import time
 
 import pytest
 
+from app.medallion.bronze import BronzeStore
+from app.medallion.pipeline import store_bronze
+from app.parsers.html_parser import parse_html
 from app.scraping.crawler import crawl
 from app.scraping.scraper import Scraper
 
@@ -141,3 +144,14 @@ async def test_documento_en_el_limite_cdp(site, scraper):
     site.html("/l", "x" * scraper.settings.cdp_max_body_bytes)
     result = await scraper.scrape(site.url + "/l")
     assert result.status == "success" and result.rendered_html
+
+
+async def test_extraccion_a_bronze_es_fiel(site, scraper, article, tmp_path):
+    body = article.encode()
+    site.html("/", body)
+    store = BronzeStore(tmp_path)
+    result = await store_bronze(store, await scraper.scrape(site.url + "/"))
+    record = store.get(result.bronze_id)
+    assert store.read_raw(record) == body
+    rebuilt = parse_html(store.read_rendered(record).decode(), record.final_url)
+    assert rebuilt == result.document
