@@ -7,7 +7,7 @@ from typing import Protocol
 import numpy as np
 
 from app.algorithms.bm25 import BM25
-from app.algorithms.chunking import Chunk, Strategy, chunk
+from app.algorithms.chunking import Chunk, Counter, Strategy, chunk, count_words
 from app.algorithms.cosine import dense_cosine
 from app.algorithms.inverted_index import InvertedIndex
 from app.algorithms.ranking import rank, reciprocal_rank_fusion
@@ -51,8 +51,11 @@ class RelevanceSelector:
         strategy: Strategy,
         limit: int,
         embedder: Embedder | None = None,
+        count: Counter = count_words,
     ):
-        self.passages = [Passage(d, c) for d in documents for c in chunk(d.blocks, strategy, limit)]
+        self.passages = [
+            Passage(d, c) for d in documents for c in chunk(d.blocks, strategy, limit, count)
+        ]
         texts = [p.search_text for p in self.passages]
         index = InvertedIndex(texts)
         self._tfidf = TfIdf(index)
@@ -87,6 +90,15 @@ class RelevanceSelector:
             return {}
         values = dense_cosine(self._embedder.encode([query])[0], self._vectors)
         return {i: float(v) for i, v in enumerate(values) if v > 0}
+
+    def relevance(self, query: str) -> dict[int, float]:
+        """Entre 0 y 1: media de BM25 (dividido por su maximo) y del coseno TF-IDF."""
+        bm25, cosine = self._bm25.scores(query), self._tfidf.scores(query)
+        top = max(bm25.values(), default=0.0)
+        return {
+            p: (bm25.get(p, 0.0) / top if top else 0.0) / 2 + cosine.get(p, 0.0) / 2
+            for p in bm25.keys() | cosine.keys()
+        }
 
     def search(self, query: str, method: SearchMethod, top_k: int) -> tuple[list[Ranked], int]:
         """(mejores resultados, total de fragmentos con alguna coincidencia)."""
