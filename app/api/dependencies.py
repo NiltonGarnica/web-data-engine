@@ -8,6 +8,7 @@ from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
+from app.services.context import ContextService
 from app.services.search import SearchService
 
 
@@ -55,3 +56,10 @@ def get_search(request: Request) -> SearchService:
 
 
 SearchDep = Annotated[SearchService, Depends(get_search)]
+
+
+def get_context(request: Request) -> ContextService:
+    return request.app.state.context
+
+
+ContextDep = Annotated[ContextService, Depends(get_context)]

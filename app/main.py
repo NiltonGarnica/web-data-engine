@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.routes import bronze, health, jobs, processing, scraping, search
+from app.api.routes import bronze, context, health, jobs, processing, scraping, search
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
@@ -15,6 +15,7 @@ from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
+from app.services.context import ContextService
 from app.services.search import SearchService
 
 
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.bronze = BronzeStore(settings.data_directory)
     app.state.silver = SilverStore(settings.data_directory)
     app.state.search = SearchService(app.state.silver)
+    app.state.context = ContextService(app.state.search, app.state.bronze)
     database = None
     if settings.database_url is not None:
         database = Database(settings.database_url.get_secret_value())
@@ -46,6 +48,7 @@ app.include_router(bronze.router)
 app.include_router(processing.router)
 app.include_router(jobs.router)
 app.include_router(search.router)
+app.include_router(context.router)
 
 
 _STATUS = {

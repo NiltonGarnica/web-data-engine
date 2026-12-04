@@ -3,6 +3,7 @@
 import threading
 import time
 from collections.abc import Sequence
+from uuid import UUID
 
 from app.algorithms.tokenization import terms
 from app.medallion.silver import SilverStore
@@ -26,18 +27,22 @@ class SearchService:
         self._lock = threading.Lock()
         self._cache: tuple[tuple, RelevanceSelector] | None = None
 
+    def scope(
+        self, silver_ids: Sequence[UUID] | None, include_duplicates: bool
+    ) -> list[SilverDocument]:
+        """Documentos indicados tal cual; si no hay, la ultima version de cada uno."""
+        if silver_ids:
+            return [self._silver.get(i) for i in dict.fromkeys(silver_ids)]
+        documents = current_versions([self._silver.get(i) for i in self._silver.ids()])
+        return documents if include_duplicates else self._without_copies(documents)
+
     def _selector(self, request: SearchRequest) -> RelevanceSelector:
         ids = tuple(sorted(request.silver_ids or self._silver.ids()))
         key = (ids, bool(request.silver_ids), request.include_duplicates,
                request.chunk_strategy, request.chunk_words)  # fmt: skip
         with self._lock:
             if self._cache is None or self._cache[0] != key:
-                documents = [self._silver.get(i) for i in ids]
-                # Si se piden documentos concretos se respetan tal cual.
-                if not request.silver_ids:
-                    documents = current_versions(documents)
-                    if not request.include_duplicates:
-                        documents = self._without_copies(documents)
+                documents = self.scope(request.silver_ids, request.include_duplicates)
                 selector = RelevanceSelector(
                     documents, request.chunk_strategy, request.chunk_words, self._embedder
                 )
