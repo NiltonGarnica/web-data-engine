@@ -102,6 +102,8 @@ class Scraper:
             http_status=fetched.status,
             redirects=fetched.redirects,
             content_type=fetched.content_type,
+            raw_body=fetched.body,
+            response_headers=fetched.headers,
             source_html=source,
             rendered_html=rendered.html or None,
             content_hash=hashlib.sha256(fetched.body).hexdigest(),

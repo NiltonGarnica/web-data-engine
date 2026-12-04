@@ -1,6 +1,7 @@
 """Configuracion leida de variables de entorno o de un archivo .env."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,6 +28,7 @@ class Settings(BaseSettings):
     allowed_ports: set[int] = {80, 443}
     # Excepciones SSRF exactas "host:puerto". Vacio por defecto; lo usan las pruebas.
     allowed_private_hosts: set[str] = set()
+    data_directory: Path = Path("./data")
     log_level: str = "INFO"
 
 

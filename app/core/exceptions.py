@@ -52,3 +52,15 @@ class TooManyRedirectsError(EngineError):
 
 class RobotsDisallowedError(EngineError):
     code = "robots_disallowed"
+
+
+class StorageError(EngineError):
+    code = "storage_error"
+
+
+class DocumentNotFoundError(EngineError):
+    code = "document_not_found"
+
+
+class CorruptDocumentError(EngineError):
+    code = "corrupt_document"

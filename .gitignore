@@ -5,4 +5,4 @@ __pycache__/
 .hypothesis/
 .ruff_cache/
 .env
-data/
+/data/

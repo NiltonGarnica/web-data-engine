@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -59,6 +60,8 @@ class ScrapeResult(BaseModel):
     http_status: int | None = None
     redirects: list[str] = []
     content_type: str | None = None
+    raw_body: bytes | None = Field(None, exclude=True, repr=False)
+    response_headers: dict[str, str] = Field({}, exclude=True)
     source_html: str | None = Field(None, description="HTML tal como lo envio el servidor")
     rendered_html: str | None = Field(None, description="DOM serializado por Lightpanda")
     content_hash: str | None = Field(None, description="SHA-256 de los bytes recibidos")
@@ -68,6 +71,7 @@ class ScrapeResult(BaseModel):
     blocked_subrequests: int = 0
     warnings: list[str] = []
     attempts: int = 0
+    bronze_id: UUID | None = Field(None, description="Registro guardado en Bronze")
     started_at: datetime
     duration_ms: float
     error: ErrorInfo | None = None
@@ -76,11 +80,13 @@ class ScrapeResult(BaseModel):
 class ScrapeRequest(BaseModel):
     url: str = Field(max_length=2048)
     include_html: bool = False
+    store: bool = Field(True, description="Guardar en la capa Bronze")
 
 
 class BatchRequest(BaseModel):
     urls: list[str] = Field(min_length=1, max_length=50)
     include_html: bool = False
+    store: bool = Field(True, description="Guardar en la capa Bronze")
 
 
 class CrawlRequest(BaseModel):
@@ -88,6 +94,7 @@ class CrawlRequest(BaseModel):
     max_depth: int = Field(1, ge=0, le=3)
     max_pages: int = Field(10, ge=1, le=50)
     include_html: bool = False
+    store: bool = Field(True, description="Guardar en la capa Bronze")
 
 
 class CrawlResult(BaseModel):
