@@ -229,3 +229,8 @@ def test_limpieza_tolera_cualquier_html(html):
 def test_html_profundo():
     blocks, _, _ = run("<div>" * 1500 + "fin")
     assert text(blocks) == "fin"
+
+
+def test_quita_enlaces_permanentes_de_encabezados():
+    blocks, _, _ = run(f"<h2>Titulo <a class='id_link' href='#x'>#</a></h2><p>{LONG}</p>")
+    assert blocks[0].text == "Titulo"

@@ -23,7 +23,7 @@ ADS = [
     *(f'[class~="{c}"]' for c in ("ad", "ads", "advert", "advertisement", "ad-banner",
                                   "ad-container", "ad-slot", "publicidad")),
 ]  # fmt: skip
-PERMALINKS = [".mw-editsection", "a.headerlink", "a.anchorjs-link", "a.hash-link"]
+PERMALINKS = [".mw-editsection", "a.headerlink", "a.anchorjs-link", "a.hash-link", "a.id_link"]
 NON_CONTENT = ["template", "noscript", "svg", "head"]
 
 
