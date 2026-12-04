@@ -10,3 +10,5 @@ selectolax>=0.4,<2
 pandas>=3,<4
 polars>=2,<3
 pyarrow>=20
+numpy>=2
+psutil>=6

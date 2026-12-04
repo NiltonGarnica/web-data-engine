@@ -117,6 +117,15 @@ def _cast_array(array: pa.ChunkedArray, source: ColumnType, target: ColumnType) 
 class PandasEngine(DataEngine[pd.DataFrame]):
     name = "pandas"
 
+    def materialize(self, frame: pd.DataFrame) -> pd.DataFrame:
+        return frame
+
+    def hold(self, frame: pd.DataFrame) -> pd.DataFrame:
+        return frame
+
+    def row_count(self, frame: pd.DataFrame) -> int:
+        return len(frame)
+
     def schema(self, frame: pd.DataFrame) -> dict[str, ColumnType]:
         return {str(c): _kind(t.pyarrow_dtype) for c, t in frame.dtypes.items()}
 

@@ -118,6 +118,16 @@ class PolarsEngine(DataEngine[Frame]):
     def threads() -> int:
         return pl.thread_pool_size()
 
+    def materialize(self, frame: Frame) -> pl.DataFrame:
+        return self.collect(frame)
+
+    def hold(self, frame: Frame) -> Frame:
+        data = self.collect(frame)
+        return data.lazy() if self.lazy else data
+
+    def row_count(self, frame: Frame) -> int:
+        return self.collect(frame).height
+
     def schema(self, frame: Frame) -> dict[str, ColumnType]:
         return {c: _kind(t) for c, t in frame.collect_schema().items()}
 

@@ -200,6 +200,17 @@ class DataEngine[F](ABC):
     # --- propio de cada motor ---
 
     @abstractmethod
+    def materialize(self, frame: F) -> F:
+        """Ejecuta lo pendiente y devuelve datos en memoria."""
+
+    @abstractmethod
+    def hold(self, frame: F) -> F:
+        """Datos ya en memoria, en la forma que el motor usa para operar."""
+
+    @abstractmethod
+    def row_count(self, frame: F) -> int: ...
+
+    @abstractmethod
     def schema(self, frame: F) -> dict[str, ColumnType]: ...
 
     @abstractmethod
