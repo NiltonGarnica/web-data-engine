@@ -60,5 +60,8 @@ class JsonCollection[T: BaseModel]:
         except ValidationError as exc:
             raise CorruptDocumentError(f"Registro danado: {id}") from exc
 
+    def ids(self) -> list[UUID]:
+        return [UUID(path.stem) for path in self._directory.glob("*.json")]
+
     def all(self) -> list[T]:
-        return [self.get(UUID(path.stem)) for path in self._directory.glob("*.json")]
+        return [self.get(identifier) for identifier in self.ids()]

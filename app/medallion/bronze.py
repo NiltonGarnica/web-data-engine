@@ -126,6 +126,9 @@ class BronzeStore:
     def read_rendered(self, record: BronzeDocument) -> bytes | None:
         return self._read_verified(record.rendered_hash) if record.rendered_hash else None
 
+    def ids(self) -> tuple[UUID, ...]:
+        return tuple(self._records.ids())
+
     def list(self, limit: int = 50, offset: int = 0) -> BronzePage:
         """Mas recientes primero. Lee todos los registros; la Fase 6 lo indexa en PostgreSQL."""
         records = self._records.all()
