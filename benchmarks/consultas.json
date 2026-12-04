@@ -1,0 +1,222 @@
+{
+ "base_url": "https://www.postgresql.org/docs/16/",
+ "nota": "Etiquetadas por el autor del motor antes de ejecutar ninguna busqueda. Una seccion correcta por consulta; las subsecciones cuentan.",
+ "consultas": [
+  {
+   "grupo": "literal",
+   "consulta": "B-tree index operators",
+   "pagina": "indexes-types",
+   "seccion": "11.2.1"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "hash index equality comparison",
+   "pagina": "indexes-types",
+   "seccion": "11.2.2"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "GIN inverted index",
+   "pagina": "indexes-types",
+   "seccion": "11.2.5"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "BRIN block range index",
+   "pagina": "indexes-types",
+   "seccion": "11.2.6"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "SP-GiST quadtrees",
+   "pagina": "indexes-types",
+   "seccion": "11.2.4"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "read committed isolation level",
+   "pagina": "transaction-iso",
+   "seccion": "13.2.1"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "serializable isolation level",
+   "pagina": "transaction-iso",
+   "seccion": "13.2.3"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "row-level locks FOR UPDATE",
+   "pagina": "explicit-locking",
+   "seccion": "13.3.2"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "advisory locks",
+   "pagina": "explicit-locking",
+   "seccion": "13.3.5"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "autovacuum daemon",
+   "pagina": "routine-vacuuming",
+   "seccion": "25.1.6"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "transaction ID wraparound",
+   "pagina": "routine-vacuuming",
+   "seccion": "25.1.5"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "jsonb containment operator",
+   "pagina": "datatype-json",
+   "seccion": "8.14.3"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "jsonpath type",
+   "pagina": "datatype-json",
+   "seccion": "8.14.7"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "partition pruning",
+   "pagina": "ddl-partitioning",
+   "seccion": "5.11.4"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "pg_dumpall",
+   "pagina": "backup-dump",
+   "seccion": "26.1.2"
+  },
+  {
+   "grupo": "literal",
+   "consulta": "pg_stat_activity view",
+   "pagina": "monitoring-stats",
+   "seccion": "28.2.3"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "two sessions waiting on each other forever",
+   "pagina": "explicit-locking",
+   "seccion": "13.3.4"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "reclaim storage after deleting many rows",
+   "pagina": "routine-vacuuming",
+   "seccion": "25.1.2"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "how does the server keep changes safe after a crash",
+   "pagina": "wal-intro",
+   "seccion": "30.3"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "index only a subset of the rows of a table",
+   "pagina": "indexes-partial",
+   "seccion": "11.8"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "speed up lookups on lower case of a column",
+   "pagina": "indexes-expressional",
+   "seccion": "11.7"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "index covering several columns at once",
+   "pagina": "indexes-multicolumn",
+   "seccion": "11.3"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "load a backup file into a new database",
+   "pagina": "backup-dump",
+   "seccion": "26.1.1"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "show the execution plan chosen for a statement",
+   "pagina": "sql-explain",
+   "seccion": "EXPLAIN"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "readers never block writers",
+   "pagina": "mvcc-intro",
+   "seccion": "13.1"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "remove old data quickly by dropping a child table",
+   "pagina": "ddl-partitioning",
+   "seccion": "5.11.2.2"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "refresh the numbers used by the query planner",
+   "pagina": "routine-vacuuming",
+   "seccion": "25.1.3"
+  },
+  {
+   "grupo": "parafrasis",
+   "consulta": "match a document against a search query with normalized words",
+   "pagina": "textsearch-intro",
+   "seccion": "12.1.2"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "¿Cómo funcionan los índices B-Tree?",
+   "pagina": "indexes-types",
+   "seccion": "11.2.1"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "¿Para qué sirve autovacuum?",
+   "pagina": "routine-vacuuming",
+   "seccion": "25.1.6"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "bloqueos consultivos",
+   "pagina": "explicit-locking",
+   "seccion": "13.3.5"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "niveles de aislamiento serializable",
+   "pagina": "transaction-iso",
+   "seccion": "13.2.3"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "¿Qué es un interbloqueo?",
+   "pagina": "explicit-locking",
+   "seccion": "13.3.4"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "copia de seguridad con pg_dumpall",
+   "pagina": "backup-dump",
+   "seccion": "26.1.2"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "partición de tablas declarativa",
+   "pagina": "ddl-partitioning",
+   "seccion": "5.11.2"
+  },
+  {
+   "grupo": "espanol",
+   "consulta": "índices parciales",
+   "pagina": "indexes-partial",
+   "seccion": "11.8"
+  }
+ ]
+}
