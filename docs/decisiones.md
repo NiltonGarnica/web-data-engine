@@ -84,3 +84,15 @@ ello los motores de un hilo salían perjudicados.
 **D26. No forzar tamaños.** Un tamaño que no cabe en memoria se omite y se declara.
 
 **D27. psutil y numpy.** psutil mide memoria y CPU; numpy genera datos y compara resultados.
+
+**D28. Archivos como fuente de verdad y PostgreSQL como índice.** Una caída de la base no pierde
+trabajo y otra computadora reconstruye las tablas con migraciones.
+
+**D29. SQLAlchemy síncrono en hilos.** Consecuencia de D5.
+
+**D30. Base de datos opcional.** Las fases anteriores siguen funcionando sin ella.
+
+**D31. Cada prueba crea y borra su propia base.** Nunca se usa una existente.
+
+**D32. Dependencias nuevas:** sqlalchemy (acceso y modelos), alembic (migraciones), psycopg
+(controlador). No se añade Docker Compose: PostgreSQL ya existe en Windows.

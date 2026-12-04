@@ -8,8 +8,8 @@
 | 3 | Preprocesamiento y Silver | Hecho |
 | 4 | Pandas y Polars | Hecho |
 | 5 | Benchmark Engine | Hecho (5 M omitido por memoria) |
-| 6 | PostgreSQL y migraciones | Siguiente |
-| 7 | Deduplicación | Pendiente |
+| 6 | PostgreSQL y migraciones | Hecho (falta crear la base en el servicio de Windows) |
+| 7 | Deduplicación | Siguiente |
 | 8 | TF-IDF, BM25 y ranking | Pendiente |
 | 9 | Adaptive Context Optimizer | Pendiente |
 | 10 | Capa Gold | Pendiente |
@@ -24,4 +24,4 @@ Cada fase termina con pruebas superadas, resultados reales documentados y commit
 ## Pendiente de autorización
 
 - Recrear Lightpanda con `--block-private-networks` (D3) y `--cdp-max-message-size` (D4).
-- Base de datos en el PostgreSQL 16 de Windows o en un contenedor nuevo (Fase 6).
+- Crear el usuario y la base en el PostgreSQL 16 de Windows (ver README).

@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 5 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 6 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -28,6 +28,40 @@ Copy-Item .env.example .env
 
 No hace falta `playwright install`: solo se usa como cliente CDP.
 
+## Base de datos (opcional)
+
+Sin ella, el motor trabaja solo con archivos. Para activarla con PostgreSQL 16:
+
+1. Crea el usuario; pedirá la contraseña nueva dos veces y luego la de `postgres`:
+
+   ```powershell
+   & "C:\Program Files\PostgreSQL\16\bin\createuser.exe" -h localhost -U postgres --pwprompt web_data_engine
+   ```
+
+2. Crea la base:
+
+   ```powershell
+   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -h localhost -U postgres -O web_data_engine web_data_engine
+   ```
+
+3. En `.env`, con tu contraseña (codifica en formato URL `@`, `:`, `/` o `%`):
+
+   ```env
+   DATABASE_URL=postgresql+psycopg://web_data_engine:TU_CONTRASEÑA@localhost:5432/web_data_engine
+   ```
+
+4. Crea las tablas e importa lo que ya tengas en archivos:
+
+   ```powershell
+   alembic upgrade head
+   ```
+
+   ```powershell
+   python -m scripts.sincronizar
+   ```
+
+En otra computadora se repiten los pasos: mismas tablas, datos independientes.
+
 ## Uso
 
 ```powershell
@@ -41,6 +75,8 @@ en <http://localhost:8000/docs>.
 |---|---|---|
 | GET | /health | Estado del servicio |
 | GET | /health/browser | Abre una página CDP real |
+| GET | /health/database | Conexión y migraciones |
+| GET | /jobs/{id} | Trabajo registrado (necesita base de datos) |
 | POST | /scrape | Extraer una URL |
 | POST | /scrape/batch | Extraer hasta 50 URLs |
 | POST | /crawl | Recorrer enlaces del mismo host |
@@ -68,6 +104,7 @@ Benchmarks: `python -m scripts.benchmark --sizes 1000 100000`. Cierra programas 
 ```powershell
 pytest                  # unitarias, sin Internet ni Lightpanda
 pytest -m integration   # con Lightpanda real
+pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 ```
 
 ## Documentación
@@ -80,5 +117,6 @@ pytest -m integration   # con Lightpanda real
 - [Fase 3: Silver](docs/fase-3.md) y [sus algoritmos](docs/algoritmos-fase-3.md)
 - [Fase 4: motores](docs/fase-4.md) y [Pandas y Polars por dentro](docs/pandas-y-polars.md)
 - [Fase 5: benchmarks](docs/fase-5.md)
+- [Fase 6: PostgreSQL](docs/fase-6.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)
