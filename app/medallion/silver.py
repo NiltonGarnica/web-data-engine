@@ -124,6 +124,9 @@ class SilverStore:
     def get(self, document_id: UUID) -> SilverDocument:
         return self._records.get(document_id)
 
+    def all(self) -> tuple[SilverDocument, ...]:
+        return tuple(sorted(self._records.all(), key=lambda d: d.created_at))
+
     def list(self, limit: int = 50, offset: int = 0, bronze_id: UUID | None = None) -> SilverPage:
         records = [r for r in self._records.all() if bronze_id in (None, r.bronze_document_id)]
         records.sort(key=lambda r: r.created_at, reverse=True)
