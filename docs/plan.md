@@ -11,8 +11,8 @@
 | 6 | PostgreSQL y migraciones | Hecho |
 | 7 | Deduplicación | Hecho |
 | 8 | TF-IDF, BM25 y ranking | Hecho |
-| 9 | Adaptive Context Optimizer | Siguiente |
-| 10 | Capa Gold | Pendiente |
+| 9 | Adaptive Context Optimizer | Hecho (sin mejora real; falta medir con un LLM) |
+| 10 | Capa Gold | Siguiente |
 | 11 | API REST completa | Pendiente |
 | 12 | Dashboard | Pendiente |
 | 13 | Dataset Builder | Pendiente |

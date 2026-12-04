@@ -117,3 +117,11 @@ embeddings quedan como opción; no se añade un modelo sin una necesidad medida.
 **D39. Fragmentos por sección por defecto.** Dio el mejor MRR en la evaluación.
 
 **D40. Consultas etiquetadas antes de medir.** Evita ajustar el motor a sus propios resultados.
+
+**D41. MMR por defecto; ACO experimental.** Ver la comparación de la Fase 9.
+
+**D42. Contador de tokens aproximado y reemplazable.** Un tokenizador exacto exige elegir modelo y,
+a menudo, conexión. Las respuestas indican si el recuento es exacto.
+
+**D43. Las referencias cuentan en el presupuesto.** Si el documento completo cuesta menos, se envía
+completo.

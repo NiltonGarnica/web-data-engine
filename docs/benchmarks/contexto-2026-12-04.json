@@ -1,0 +1,305 @@
+{
+ "token_counter": "aproximado-v1",
+ "page_tokens": {
+  "median": 3371.0,
+  "max": 24832
+ },
+ "results": {
+  "pagina/200/first": {
+   "covered": 0.111,
+   "answer_share": 0.09,
+   "redundancy": 0.002,
+   "budget_used": 0.632,
+   "median_ms": 10.17
+  },
+  "pagina/200/relevance": {
+   "covered": 0.694,
+   "answer_share": 0.6,
+   "redundancy": 0.071,
+   "budget_used": 0.754,
+   "median_ms": 10.16
+  },
+  "pagina/200/mmr": {
+   "covered": 0.694,
+   "answer_share": 0.619,
+   "redundancy": 0.03,
+   "budget_used": 0.758,
+   "median_ms": 10.16
+  },
+  "pagina/200/knapsack": {
+   "covered": 0.639,
+   "answer_share": 0.538,
+   "redundancy": 0.162,
+   "budget_used": 0.776,
+   "median_ms": 10.19
+  },
+  "pagina/200/aco": {
+   "covered": 0.694,
+   "answer_share": 0.618,
+   "redundancy": 0.029,
+   "budget_used": 0.75,
+   "median_ms": 10.44
+  },
+  "pagina/400/first": {
+   "covered": 0.194,
+   "answer_share": 0.126,
+   "redundancy": 0.096,
+   "budget_used": 0.823,
+   "median_ms": 10.36
+  },
+  "pagina/400/relevance": {
+   "covered": 0.75,
+   "answer_share": 0.62,
+   "redundancy": 0.197,
+   "budget_used": 0.816,
+   "median_ms": 10.23
+  },
+  "pagina/400/mmr": {
+   "covered": 0.75,
+   "answer_share": 0.642,
+   "redundancy": 0.1,
+   "budget_used": 0.814,
+   "median_ms": 10.23
+  },
+  "pagina/400/knapsack": {
+   "covered": 0.75,
+   "answer_share": 0.524,
+   "redundancy": 0.16,
+   "budget_used": 0.823,
+   "median_ms": 10.92
+  },
+  "pagina/400/aco": {
+   "covered": 0.722,
+   "answer_share": 0.496,
+   "redundancy": 0.077,
+   "budget_used": 0.785,
+   "median_ms": 10.42
+  },
+  "pagina/800/first": {
+   "covered": 0.25,
+   "answer_share": 0.182,
+   "redundancy": 0.086,
+   "budget_used": 0.884,
+   "median_ms": 10.3
+  },
+  "pagina/800/relevance": {
+   "covered": 0.833,
+   "answer_share": 0.624,
+   "redundancy": 0.116,
+   "budget_used": 0.827,
+   "median_ms": 10.29
+  },
+  "pagina/800/mmr": {
+   "covered": 0.833,
+   "answer_share": 0.583,
+   "redundancy": 0.085,
+   "budget_used": 0.83,
+   "median_ms": 10.6
+  },
+  "pagina/800/knapsack": {
+   "covered": 0.861,
+   "answer_share": 0.533,
+   "redundancy": 0.112,
+   "budget_used": 0.844,
+   "median_ms": 10.22
+  },
+  "pagina/800/aco": {
+   "covered": 0.833,
+   "answer_share": 0.524,
+   "redundancy": 0.076,
+   "budget_used": 0.819,
+   "median_ms": 10.51
+  },
+  "coleccion/200/first": {
+   "covered": 0.0,
+   "answer_share": 0.0,
+   "redundancy": 0.0,
+   "budget_used": 0.455,
+   "median_ms": 197.05
+  },
+  "coleccion/200/relevance": {
+   "covered": 0.611,
+   "answer_share": 0.49,
+   "redundancy": 0.066,
+   "budget_used": 0.78,
+   "median_ms": 197.12
+  },
+  "coleccion/200/mmr": {
+   "covered": 0.611,
+   "answer_share": 0.508,
+   "redundancy": 0.028,
+   "budget_used": 0.786,
+   "median_ms": 197.8
+  },
+  "coleccion/200/knapsack": {
+   "covered": 0.556,
+   "answer_share": 0.408,
+   "redundancy": 0.183,
+   "budget_used": 0.802,
+   "median_ms": 205.01
+  },
+  "coleccion/200/aco": {
+   "covered": 0.611,
+   "answer_share": 0.518,
+   "redundancy": 0.035,
+   "budget_used": 0.757,
+   "median_ms": 199.79
+  },
+  "coleccion/400/first": {
+   "covered": 0.0,
+   "answer_share": 0.0,
+   "redundancy": 0.149,
+   "budget_used": 0.79,
+   "median_ms": 199.54
+  },
+  "coleccion/400/relevance": {
+   "covered": 0.694,
+   "answer_share": 0.521,
+   "redundancy": 0.179,
+   "budget_used": 0.831,
+   "median_ms": 198.55
+  },
+  "coleccion/400/mmr": {
+   "covered": 0.694,
+   "answer_share": 0.515,
+   "redundancy": 0.081,
+   "budget_used": 0.832,
+   "median_ms": 196.21
+  },
+  "coleccion/400/knapsack": {
+   "covered": 0.694,
+   "answer_share": 0.372,
+   "redundancy": 0.157,
+   "budget_used": 0.858,
+   "median_ms": 197.22
+  },
+  "coleccion/400/aco": {
+   "covered": 0.722,
+   "answer_share": 0.387,
+   "redundancy": 0.06,
+   "budget_used": 0.814,
+   "median_ms": 198.59
+  },
+  "coleccion/800/first": {
+   "covered": 0.056,
+   "answer_share": 0.033,
+   "redundancy": 0.116,
+   "budget_used": 0.958,
+   "median_ms": 196.26
+  },
+  "coleccion/800/relevance": {
+   "covered": 0.75,
+   "answer_share": 0.51,
+   "redundancy": 0.114,
+   "budget_used": 0.863,
+   "median_ms": 202.52
+  },
+  "coleccion/800/mmr": {
+   "covered": 0.75,
+   "answer_share": 0.471,
+   "redundancy": 0.078,
+   "budget_used": 0.857,
+   "median_ms": 203.13
+  },
+  "coleccion/800/knapsack": {
+   "covered": 0.75,
+   "answer_share": 0.324,
+   "redundancy": 0.098,
+   "budget_used": 0.874,
+   "median_ms": 200.37
+  },
+  "coleccion/800/aco": {
+   "covered": 0.75,
+   "answer_share": 0.328,
+   "redundancy": 0.056,
+   "budget_used": 0.848,
+   "median_ms": 204.54
+  }
+ },
+ "sensitivity": {
+  "delta=0.0/beta=0.0": {
+   "covered": 0.722,
+   "answer_share": 0.429,
+   "redundancy": 0.159,
+   "budget_used": 0.816,
+   "median_ms": 198.58
+  },
+  "delta=0.0/beta=0.1": {
+   "covered": 0.722,
+   "answer_share": 0.413,
+   "redundancy": 0.159,
+   "budget_used": 0.812,
+   "median_ms": 198.79
+  },
+  "delta=0.0/beta=0.3": {
+   "covered": 0.639,
+   "answer_share": 0.308,
+   "redundancy": 0.137,
+   "budget_used": 0.787,
+   "median_ms": 196.3
+  },
+  "delta=0.25/beta=0.0": {
+   "covered": 0.722,
+   "answer_share": 0.431,
+   "redundancy": 0.089,
+   "budget_used": 0.82,
+   "median_ms": 197.08
+  },
+  "delta=0.25/beta=0.1": {
+   "covered": 0.75,
+   "answer_share": 0.425,
+   "redundancy": 0.093,
+   "budget_used": 0.805,
+   "median_ms": 210.39
+  },
+  "delta=0.25/beta=0.3": {
+   "covered": 0.639,
+   "answer_share": 0.318,
+   "redundancy": 0.091,
+   "budget_used": 0.8,
+   "median_ms": 206.74
+  },
+  "delta=0.5/beta=0.0": {
+   "covered": 0.722,
+   "answer_share": 0.42,
+   "redundancy": 0.063,
+   "budget_used": 0.819,
+   "median_ms": 200.25
+  },
+  "delta=0.5/beta=0.1": {
+   "covered": 0.722,
+   "answer_share": 0.387,
+   "redundancy": 0.06,
+   "budget_used": 0.814,
+   "median_ms": 201.55
+  },
+  "delta=0.5/beta=0.3": {
+   "covered": 0.667,
+   "answer_share": 0.331,
+   "redundancy": 0.056,
+   "budget_used": 0.802,
+   "median_ms": 199.01
+  },
+  "delta=1.0/beta=0.0": {
+   "covered": 0.722,
+   "answer_share": 0.475,
+   "redundancy": 0.046,
+   "budget_used": 0.818,
+   "median_ms": 197.78
+  },
+  "delta=1.0/beta=0.1": {
+   "covered": 0.722,
+   "answer_share": 0.44,
+   "redundancy": 0.042,
+   "budget_used": 0.811,
+   "median_ms": 198.76
+  },
+  "delta=1.0/beta=0.3": {
+   "covered": 0.667,
+   "answer_share": 0.348,
+   "redundancy": 0.042,
+   "budget_used": 0.795,
+   "median_ms": 198.14
+  }
+ }
+}
