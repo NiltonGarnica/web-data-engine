@@ -1,9 +1,13 @@
+import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+
+# Las pruebas nunca usan la base de datos del .env del usuario.
+os.environ["DATABASE_URL"] = ""
 
 from app.config import Settings
 

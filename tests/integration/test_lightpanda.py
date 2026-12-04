@@ -155,3 +155,12 @@ async def test_extraccion_a_bronze_es_fiel(site, scraper, article, tmp_path):
     assert store.read_raw(record) == body
     rebuilt = parse_html(store.read_rendered(record).decode(), record.final_url)
     assert rebuilt == result.document
+
+
+async def test_unicode_incompleto_generado_por_js(site, scraper, tmp_path):
+    site.html("/u", "<p id=a>x</p><script>a.textContent='a\\ud800b \\ud83d\\ude00'</script>")
+    store = BronzeStore(tmp_path)
+    result = await store_bronze(store, await scraper.scrape(site.url + "/u"))
+    assert result.status == "success", result.error
+    assert result.document.text.startswith("a") and "😀" in result.document.text
+    assert store.read_rendered(store.get(result.bronze_id)).decode("utf-8")
