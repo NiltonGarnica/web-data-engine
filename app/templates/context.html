@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel p-5 mb-6">
+  <form hx-post="/ui/context" hx-target="#result" hx-indicator="#working" class="grid gap-3 md:grid-cols-[1fr_9rem_10rem] items-end">
+    <div class="md:col-span-3">
+      <label for="query" class="block mb-1">Pregunta</label>
+      <input id="query" name="query" class="field" required maxlength="1000" placeholder="¿Cómo funcionan los índices B-Tree?">
+    </div>
+    <div>
+      <label for="scope" class="block mb-1">Buscar en</label>
+      <select id="scope" name="silver_id" class="field">
+        <option value="">Todos los documentos ({{ documents|length }})</option>
+        {% for d in documents %}<option value="{{ d.id }}" {% if d.id == silver_id %}selected{% endif %}>{{ d.title or d.url }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="budget" class="block mb-1">Tokens</label>
+      <input id="budget" name="budget_tokens" type="number" value="800" min="50" max="200000" class="field">
+    </div>
+    <div>
+      <label for="method" class="block mb-1">Método</label>
+      <select id="method" name="method" class="field">
+        <option value="mmr">MMR (recomendado)</option>
+        <option value="relevance">Más relevantes</option>
+        <option value="aco">ACO (experimental)</option>
+        <option value="knapsack">Mochila</option>
+        <option value="first">Primeros tokens</option>
+      </select>
+    </div>
+    <div class="md:col-span-3 flex items-center gap-4">
+      <button class="button">Seleccionar contexto</button>
+      <span id="working" class="htmx-indicator muted">Seleccionando…</span>
+    </div>
+  </form>
+</section>
+<div id="result" aria-live="polite">
+  {% if not documents %}<p class="muted">No hay documentos limpios todavía. <a href="/ui">Extrae alguno</a> primero.</p>{% endif %}
+</div>
+{% endblock %}

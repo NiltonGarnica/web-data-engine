@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+  <title>{{ title }} · Web Data Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.0.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/static/dashboard.js"></script>
+</head>
+<body hx-headers='{"X-Requested-With": "web-data-engine"}'>
+  <div class="min-h-screen md:grid md:grid-cols-[13rem_1fr]">
+    <aside class="border-b md:border-b-0 md:border-r" style="border-color: var(--line)">
+      <div class="px-4 py-5">
+        <a href="/ui" class="text-lg font-semibold no-underline">Web Data Engine</a>
+        <p class="muted text-sm">De la web a contexto para IA</p>
+      </div>
+      <nav class="nav pb-4" aria-label="Secciones">
+        {% for href, label in [("/ui", "Extraer"), ("/ui/medallion", "Medallion"), ("/ui/context", "Contexto"), ("/ui/analytics", "Analítica"), ("/ui/benchmark", "Benchmark")] %}
+        <a href="{{ href }}" {% if href == active %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </aside>
+    <main class="px-4 py-6 md:px-8 max-w-[90rem]">
+      <h1 class="text-2xl font-semibold mb-1">{{ title }}</h1>
+      {% if subtitle %}<p class="muted mb-6 max-w-[70ch]">{{ subtitle }}</p>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

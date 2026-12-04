@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+{% if data.documents == 0 %}
+<p class="muted">Aún no hay documentos. <a href="/ui">Extrae una página</a> para ver métricas.</p>
+{% else %}
+<dl class="panel p-5 mb-6 grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+  {% for label, value in [
+    ("Documentos", data.documents), ("Limpios en Silver", data.silver_documents),
+    ("Sin procesar", data.pending), ("Duplicados", data.duplicates),
+    ("Calidad media", (data.quality.mean)|num(2) if data.quality.mean is not none else "—"),
+    ("Extracción media", (data.mean_extraction_ms|num ~ " ms") if data.mean_extraction_ms else "—")] %}
+  <div><dt class="muted text-sm">{{ label }}</dt><dd class="text-xl font-semibold">{{ value }}</dd></div>
+  {% endfor %}
+</dl>
+<div class="grid gap-6 xl:grid-cols-2">
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Documentos por dominio</h2>
+    <div class="chart-box"><canvas id="c-domains" role="img" aria-label="Documentos por dominio"></canvas></div>
+    <script type="application/json" data-chart="c-domains">{{ charts.domains|safe }}</script>
+  </section>
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Respuestas HTTP</h2>
+    <div class="chart-box"><canvas id="c-http" role="img" aria-label="Respuestas HTTP"></canvas></div>
+    <script type="application/json" data-chart="c-http">{{ charts.http|safe }}</script>
+  </section>
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Errores de extracción</h2>
+    {% if charts.errors %}
+    <div class="chart-box"><canvas id="c-errors" role="img" aria-label="Errores de extracción"></canvas></div>
+    <script type="application/json" data-chart="c-errors">{{ charts.errors|safe }}</script>
+    {% elif data.extraction %}<p class="muted">Sin errores registrados.</p>
+    {% else %}<p class="muted">Solo se registran con base de datos (ver README).</p>{% endif %}
+  </section>
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Procesamiento</h2>
+    <table class="data">
+      <tr><td>Limpieza media</td><td class="num">{{ data.mean_processing_ms|num(1) ~ " ms" if data.mean_processing_ms else "—" }}</td></tr>
+      <tr><td>Fallos al limpiar</td><td class="num">{{ data.processing_failed }}</td></tr>
+      <tr><td>Calidad mínima y máxima</td><td class="num">{% if data.quality.min is not none %}{{ (data.quality.min)|num(2) }} y {{ (data.quality.max)|num(2) }}{% else %}—{% endif %}</td></tr>
+      <tr><td>Contextos guardados en Gold</td><td class="num">{{ data.gold_results }}</td></tr>
+    </table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

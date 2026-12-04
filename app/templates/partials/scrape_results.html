@@ -1,0 +1,17 @@
+<table class="data">
+  <thead><tr><th>Página</th><th>Estado</th><th class="num">HTTP</th><th class="num">ms</th><th>Capas</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% set r = row.result %}
+  <tr>
+    <td class="break-all">{{ r.document.title if r.document and r.document.title else r.url }}
+      <div class="muted text-sm">{{ r.final_url or r.url }}</div></td>
+    <td>{% if r.error %}<span class="state-bad">{{ r.error.message }}</span>
+        {% else %}<span class="{{ 'state-ok' if r.status == 'success' else 'state-bad' }}">{{ {'success': 'Extraída', 'http_error': 'Error HTTP'}[r.status] }}</span>{% endif %}
+        {% if r.warnings %}<div class="muted text-sm">Avisos: {{ r.warnings|join(", ") }}</div>{% endif %}</td>
+    <td class="num">{{ r.http_status or "" }}</td>
+    <td class="num">{{ (r.duration_ms)|num(0) }}</td>
+    <td>{% if r.bronze_id %}<a href="/ui/medallion?id={{ r.bronze_id }}">Ver en Medallion</a>{% if row.silver %}<div class="muted text-sm">Silver: {{ row.silver.duplicate_status }}</div>{% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>

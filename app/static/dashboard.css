@@ -1,0 +1,63 @@
+/* Tokens del panel. Los colores de capa y de motor transmiten informacion, no decoran. */
+:root {
+  --bg: #12161c;
+  --panel: #1a2029;
+  --line: #2a3340;
+  --text: #d7dee7;
+  --muted: #8a96a6;
+  --bronze: #c08552;
+  --silver: #aeb8c4;
+  --gold: #d9b44a;
+  --pandas: #7fa2d6;
+  --polars-eager: #d9b44a;
+  --polars-lazy: #c08552;
+  --polars-streaming: #8cc7a1;
+  --danger: #e07a6f;
+  --ok: #8cc7a1;
+  color-scheme: dark;
+}
+html { background: var(--bg); color: var(--text); }
+body {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+code, pre, .code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.nav a { display: block; padding: 6px 12px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--text); border-left-color: var(--gold); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.field { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; color: var(--text); width: 100%; }
+.button { background: var(--text); color: var(--bg); border-radius: 4px; padding: 6px 14px; font-weight: 600; }
+.button:disabled { opacity: .5; }
+.button-quiet { border: 1px solid var(--line); border-radius: 4px; padding: 6px 14px; }
+
+table.data { width: 100%; border-collapse: collapse; }
+table.data th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+table.data td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+td.num, th.num { text-align: right; }
+
+.state-ok { color: var(--ok); }
+.state-bad { color: var(--danger); }
+.muted { color: var(--muted); }
+
+/* Franja Medallion: una barra por etapa, proporcional a sus tokens. */
+.strip { display: grid; gap: 6px; }
+.strip-row { display: grid; grid-template-columns: 9rem 1fr 6rem; align-items: center; gap: 12px; }
+.strip-bar { height: 14px; border-radius: 2px; min-width: 2px; }
+.layer-bronze { background: var(--bronze); }
+.layer-silver { background: var(--silver); }
+.layer-gold { background: var(--gold); }
+.layer-raw { background: #55606f; }
+
+.scroll { max-height: 34rem; overflow: auto; }
+pre.source { white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+.block-heading { font-weight: 600; }
+.chart-box { position: relative; height: 18rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

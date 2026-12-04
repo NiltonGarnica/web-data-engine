@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not documents %}
+<p class="muted">Todavía no hay documentos. <a href="/ui">Extrae una página</a> y vuelve aquí.</p>
+{% else %}
+<form method="get" class="flex flex-wrap gap-3 items-end mb-6">
+  <div class="grow max-w-[48rem]">
+    <label for="doc" class="block mb-1">Documento</label>
+    <select id="doc" name="id" class="field" data-autosubmit>
+      {% for d in documents %}<option value="{{ d.id }}" {% if d.id == selected %}selected{% endif %}>{{ d.title or d.url }} ({{ d.created_at.strftime("%d/%m %H:%M") }})</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><button class="button-quiet">Mostrar</button></noscript>
+</form>
+{% set rec = data.record %}
+<section class="panel p-5 mb-6" aria-label="Tokens por capa">
+  <div class="strip">
+    {% for s in data.stages %}
+    <div class="strip-row">
+      <span>{{ s.label }}</span>
+      <div><div class="strip-bar layer-{{ s.layer }}" style="width: {{ '%.2f'|format(s.width) }}%"></div></div>
+      <span class="num text-right">{{ s.tokens|num }} tok</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted text-sm mt-3">Tokens aproximados. Original: {{ rec.size_bytes|num }} bytes, HTTP {{ rec.http_status }}, SHA-256 {{ rec.content_hash[:16] }}…</p>
+</section>
+<div class="grid gap-6 xl:grid-cols-3">
+  <section class="panel p-5" style="border-top: 3px solid var(--bronze)">
+    <h2 class="font-semibold">Bronze</h2>
+    <p class="muted text-sm mb-3">HTML tal como se recibió{% if data.truncated %}, primeros {{ data.source|length|num }} caracteres{% endif %}. Se muestra como texto: no se ejecuta.</p>
+    <pre class="source scroll">{{ data.source }}</pre>
+  </section>
+  <section class="panel p-5" style="border-top: 3px solid var(--silver)">
+    <h2 class="font-semibold">Silver</h2>
+    {% if data.silver %}{% set s = data.silver %}
+    <p class="muted text-sm mb-3">{{ s.blocks|length }} bloques, calidad {{ (s.quality.score)|num(2) }}, {{ s.duplicate_status }}, contenido por {{ s.main_content_method }}.</p>
+    <div class="scroll grid gap-3">
+      {% for b in s.blocks %}
+      <div {% if b.kind == 'heading' %}class="block-heading"{% endif %}>
+        {% if b.kind == 'table' or b.kind == 'code' %}<pre class="code whitespace-pre-wrap">{{ b.text }}</pre>{% else %}{{ b.text }}{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted mb-3">Este documento aún no se ha limpiado.</p>
+    <button class="button" hx-post="/ui/process/{{ rec.id }}">Limpiar ahora</button>
+    {% endif %}
+  </section>
+  <section class="panel p-5" style="border-top: 3px solid var(--gold)">
+    <h2 class="font-semibold">Gold</h2>
+    {% if data.silver %}
+    <form hx-post="/ui/context" hx-target="#gold-result" hx-indicator="#gold-working" class="grid gap-2 mb-4">
+      <input type="hidden" name="silver_id" value="{{ data.silver.id }}">
+      <label for="q">Pregunta sobre este documento</label>
+      <input id="q" name="query" class="field" required maxlength="1000">
+      <div class="flex gap-2 items-center">
+        <input name="budget_tokens" type="number" value="400" min="50" max="200000" class="field w-28" aria-label="Presupuesto de tokens">
+        <button class="button">Seleccionar contexto</button>
+        <span id="gold-working" class="htmx-indicator muted">…</span>
+      </div>
+    </form>
+    <div id="gold-result" aria-live="polite">
+      {% if data.gold %}<p class="muted text-sm mb-2">Último contexto: «{{ data.gold.query }}»</p><pre class="code whitespace-pre-wrap scroll">{{ data.gold.context }}</pre>{% endif %}
+    </div>
+    {% else %}<p class="muted">Primero hay que limpiarlo en Silver.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

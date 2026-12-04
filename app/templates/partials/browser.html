@@ -1,0 +1,7 @@
+{% if info %}
+<p class="state-ok">Disponible</p>
+<p class="muted text-sm">{{ info.browser }} {{ info.version }}</p>
+{% else %}
+<p class="state-bad">No disponible</p>
+<p class="muted text-sm">{{ error }}. Comprueba que el contenedor lightpanda está en marcha.</p>
+{% endif %}

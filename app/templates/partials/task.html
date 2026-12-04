@@ -1,0 +1,10 @@
+<div {% if not task.finished_at %}hx-get="/ui/partials/task/{{ task.id }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if task.status == "succeeded" %}
+  <p class="state-ok">Medición terminada. <a href="/ui/benchmark?report_id={{ task.result.id }}">Ver resultados</a></p>
+  {% elif task.status == "failed" %}
+  <p class="state-bad">Falló: {{ task.error.message }}</p>
+  {% else %}
+  <p>{{ "En cola" if task.status == "queued" else "Midiendo" }}… {{ task.progress|length }} operaciones completadas.</p>
+  {% if task.progress %}<p class="muted text-sm">{{ task.progress[-1] }}</p>{% endif %}
+  {% endif %}
+</div>

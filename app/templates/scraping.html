@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <section class="panel p-5">
+    <form hx-post="/ui/scrape" hx-target="#results" hx-indicator="#working" class="grid gap-3">
+      <label for="urls" class="font-medium">Direcciones, una por línea</label>
+      <textarea id="urls" name="urls" rows="5" class="field code" required
+        placeholder="https://www.postgresql.org/docs/16/indexes-types.html"></textarea>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="process" value="true" checked>
+        Limpiar también en Silver
+      </label>
+      <div class="flex items-center gap-4">
+        <button class="button" type="submit">Extraer</button>
+        <span id="working" class="htmx-indicator muted">Extrayendo…</span>
+      </div>
+    </form>
+    <div id="results" class="mt-6" aria-live="polite"></div>
+  </section>
+  <aside class="grid gap-6 content-start">
+    <section class="panel p-5">
+      <h2 class="font-semibold mb-2">Navegador</h2>
+      <div hx-get="/ui/partials/browser" hx-trigger="load">
+        <span class="muted">Comprobando Lightpanda…</span>
+      </div>
+    </section>
+    <section class="panel p-5">
+      <h2 class="font-semibold mb-2">Extraídos recientemente</h2>
+      {% if recent %}
+      <ul class="grid gap-2">
+        {% for item in recent %}
+        <li>
+          <a href="/ui/medallion?id={{ item.id }}">{{ item.title or item.url }}</a>
+          <div class="muted text-sm">HTTP {{ item.http_status }}, {{ item.size_bytes|num }} bytes, {{ item.processing_status }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">Aún no hay documentos. Extrae una página para empezar.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

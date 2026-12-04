@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel p-5 mb-6">
+  <form hx-post="/ui/benchmark" hx-target="#task" class="flex flex-wrap gap-3 items-end">
+    <div>
+      <label for="size" class="block mb-1">Nueva medición</label>
+      <select id="size" name="size" class="field">
+        <option value="1000">1.000 registros</option>
+        <option value="10000" selected>10.000 registros</option>
+        <option value="100000">100.000 registros</option>
+      </select>
+    </div>
+    <button class="button">Medir</button>
+    <p class="muted text-sm basis-full">Usa varios núcleos durante unos minutos. Para 1 millón o más, usa <code>python -m scripts.benchmark</code>.</p>
+  </form>
+  <div id="task" class="mt-4" aria-live="polite"></div>
+</section>
+{% if not report %}
+<p class="muted">Aún no hay mediciones. Lanza una arriba.</p>
+{% else %}
+<form method="get" class="flex flex-wrap gap-3 items-end mb-6">
+  <div>
+    <label for="report" class="block mb-1">Medición</label>
+    <select id="report" name="report_id" class="field" data-autosubmit>
+      {% for r in reports %}<option value="{{ r.id }}" {% if r.id == report.id %}selected{% endif %}>{{ r.started_at.strftime("%d/%m/%Y %H:%M") }} ({{ r.config.sizes|join(", ") }})</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="sz" class="block mb-1">Registros</label>
+    <select id="sz" name="size" class="field" data-autosubmit>
+      {% for s in sizes %}<option value="{{ s }}" {% if s == size %}selected{% endif %}>{{ s|num }}</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><button class="button-quiet">Mostrar</button></noscript>
+</form>
+<div class="grid gap-6 xl:grid-cols-2">
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Tiempo en caliente (mediana)</h2>
+    <div class="chart-box" style="height: 30rem"><canvas id="c-time" role="img" aria-label="Tiempo por operación y motor"></canvas></div>
+    <script type="application/json" data-chart="c-time">{{ charts.time|safe }}</script>
+  </section>
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Memoria (pico menos base)</h2>
+    <div class="chart-box" style="height: 30rem"><canvas id="c-memory" role="img" aria-label="Memoria por operación y motor"></canvas></div>
+    <script type="application/json" data-chart="c-memory">{{ charts.memory|safe }}</script>
+  </section>
+</div>
+<section class="panel p-5 mt-6 overflow-x-auto">
+  <h2 class="font-semibold mb-3">Mediana en ms y registros por segundo</h2>
+  <table class="data">
+    <thead><tr><th>Operación</th>{% for e in engines %}<th class="num">{{ e }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for o in operations %}<tr><td>{{ o }}</td>
+      {% for e in engines %}{% set r = found.get((o, e)) %}
+      <td class="num">{% if r and r.warm %}{{ (r.warm.median_ms)|num(2) }}<div class="muted text-sm">{{ r.rows_per_second|num }}/s</div>{% elif r %}<span class="state-bad">{{ r.status }}</span>{% endif %}</td>
+      {% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted text-sm mt-3">{{ report.environment.platform }}, {{ report.environment.cpu_logical }} hilos, {{ (report.environment.memory_total_bytes / 1e9)|num(1) }} GB. Versiones: {% for k, v in report.environment.versions.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+</section>
+{% endif %}
+{% endblock %}

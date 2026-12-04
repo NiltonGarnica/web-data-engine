@@ -1,8 +1,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.routes import (
@@ -31,6 +33,7 @@ from app.scraping.scraper import Scraper
 from app.services.context import ContextService
 from app.services.search import SearchService
 from app.services.tasks import TaskManager
+from app.web import routes as web
 
 
 @asynccontextmanager
@@ -71,6 +74,33 @@ app.include_router(gold.router)
 app.include_router(tasks.router)
 app.include_router(analytics.router)
 app.include_router(benchmark.router)
+app.include_router(web.router)
+app.include_router(web.actions)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+
+# Solo se permiten estos origenes externos: tipografias y tres bibliotecas con version fija.
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; "
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    if request.url.path.startswith("/ui"):
+        response.headers["Content-Security-Policy"] = CSP
+        response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+    return RedirectResponse("/ui")
 
 
 _STATUS = {
