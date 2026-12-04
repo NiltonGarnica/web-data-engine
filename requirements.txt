@@ -7,3 +7,6 @@ httpx>=0.27,<1
 httpcore>=1.0,<2
 certifi
 selectolax>=0.4,<2
+pandas>=3,<4
+polars>=2,<3
+pyarrow>=20
