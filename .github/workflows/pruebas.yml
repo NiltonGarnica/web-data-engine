@@ -3,8 +3,15 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  unitarias:
+  pruebas:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: solo-para-ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,3 +20,6 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest -q
+      - run: pytest -q -m database
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://postgres:solo-para-ci@localhost:5432/postgres
