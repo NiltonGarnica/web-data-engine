@@ -8,16 +8,13 @@ referencias, pero nunca un registro que apunte a algo inexistente.
 """
 
 import hashlib
-import os
 import threading
-import time
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from pydantic import ValidationError
-
-from app.core.exceptions import CorruptDocumentError, DocumentNotFoundError, StorageError
+from app.core.exceptions import CorruptDocumentError, StorageError
+from app.medallion.storage import JsonCollection, write_atomic
 from app.schemas.bronze import BronzeDocument, BronzePage, BronzeSummary
 from app.schemas.scraping import ScrapeResult
 
@@ -25,40 +22,14 @@ from app.schemas.scraping import ScrapeResult
 _SENSITIVE_HEADERS = {"set-cookie", "www-authenticate", "proxy-authenticate"}
 
 
-def _replace(source: Path, target: Path, attempts: int = 5) -> None:
-    """Windows rechaza el reemplazo mientras otro proceso (o antivirus) lee el destino."""
-    for attempt in range(attempts):
-        try:
-            os.replace(source, target)
-            return
-        except PermissionError:
-            if attempt == attempts - 1:
-                raise
-            time.sleep(0.02 * 2**attempt)
-
-
-def _write_atomic(path: Path, data: bytes) -> None:
-    """Escribe en un temporal y lo renombra: nunca queda un archivo a medias."""
-    temporary = path.with_name(f"{uuid4().hex}.tmp")
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with temporary.open("wb") as file:
-            file.write(data)
-            file.flush()
-            os.fsync(file.fileno())
-        _replace(temporary, path)
-    except OSError as exc:
-        temporary.unlink(missing_ok=True)
-        raise StorageError(f"No se pudo escribir en Bronze ({type(exc).__name__})") from exc
-
-
 class BronzeStore:
     """Operaciones sincronas de disco; desde codigo async usar asyncio.to_thread."""
 
     def __init__(self, data_directory: Path):
         self._root = Path(data_directory) / "bronze"
-        self._documents = self._root / "documents"
+        self._records = JsonCollection(self._root / "documents", BronzeDocument)
         self._content_lock = threading.Lock()
+        self._status_lock = threading.Lock()
 
     @staticmethod
     def _relative(digest: str) -> str:
@@ -71,7 +42,7 @@ class BronzeStore:
         with self._content_lock:
             # Si ya existe pero esta danado, se reescribe con los bytes correctos.
             if not self._intact(path, digest):
-                _write_atomic(path, data)
+                write_atomic(path, data)
         return digest, relative
 
     @staticmethod
@@ -125,23 +96,17 @@ class BronzeStore:
             duration_ms=result.duration_ms,
             created_at=datetime.now(UTC),
         )
-        _write_atomic(
-            self._documents / f"{record.id}.json", record.model_dump_json(indent=2).encode()
-        )
+        self._records.put(record.id, record)
         return record
 
     def get(self, document_id: UUID) -> BronzeDocument:
-        # UUID tipado: el identificador nunca puede contener una ruta.
-        try:
-            data = (self._documents / f"{document_id}.json").read_bytes()
-        except FileNotFoundError as exc:
-            raise DocumentNotFoundError(f"No existe el documento {document_id}") from exc
-        except OSError as exc:
-            raise StorageError("No se pudo leer Bronze") from exc
-        try:
-            return BronzeDocument.model_validate_json(data)
-        except ValidationError as exc:
-            raise CorruptDocumentError(f"Registro danado: {document_id}") from exc
+        return self._records.get(document_id)
+
+    def set_status(self, document_id: UUID, status: str) -> None:
+        """Unico campo mutable: el contenido y sus metadatos no cambian."""
+        with self._status_lock:
+            record = self._records.get(document_id)
+            self._records.put(document_id, record.model_copy(update={"processing_status": status}))
 
     def _read_verified(self, digest: str) -> bytes:
         # La ruta se deriva del hash validado, no del texto guardado en el registro.
@@ -163,7 +128,7 @@ class BronzeStore:
 
     def list(self, limit: int = 50, offset: int = 0) -> BronzePage:
         """Mas recientes primero. Lee todos los registros; la Fase 6 lo indexa en PostgreSQL."""
-        records = [self.get(UUID(p.stem)) for p in self._documents.glob("*.json")]
+        records = self._records.all()
         records.sort(key=lambda r: r.created_at, reverse=True)
         page = records[offset : offset + limit]
         return BronzePage(

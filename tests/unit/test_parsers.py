@@ -1,8 +1,8 @@
 from hypothesis import given
 from hypothesis import strategies as st
 
+from app.parsers.encoding import decode_html
 from app.parsers.html_parser import parse_html
-from app.scraping.scraper import decode_html
 
 URL = "https://sitio.example/a/"
 

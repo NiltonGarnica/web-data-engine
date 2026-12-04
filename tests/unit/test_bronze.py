@@ -102,7 +102,7 @@ def test_fallo_de_escritura_no_deja_registro(store, tmp_path, monkeypatch):
     def fail(*args):
         raise OSError("disco lleno")
 
-    monkeypatch.setattr("app.medallion.bronze.os.replace", fail)
+    monkeypatch.setattr("app.medallion.storage.os.replace", fail)
     with pytest.raises(StorageError):
         store.save(make())
     assert files(tmp_path) == []

@@ -3,7 +3,6 @@
 import asyncio
 import hashlib
 import logging
-import re
 import time
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
@@ -11,6 +10,7 @@ from urllib.parse import urlsplit
 from app.config import Settings
 from app.core.exceptions import EngineError, ScrapeTimeoutError, UnsupportedContentError
 from app.core.security import normalize_url
+from app.parsers.encoding import decode_html
 from app.parsers.html_parser import parse_html
 from app.schemas.scraping import ErrorInfo, ScrapeResult
 from app.scraping.browser_manager import BrowserManager
@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 HTML_TYPES = {"text/html", "application/xhtml+xml"}
 TRANSIENT_STATUS = {429, 502, 503, 504}
-_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([\w.:-]+)""", re.I)
 
 
 class TransientStatusError(EngineError):
@@ -34,23 +33,6 @@ class TransientStatusError(EngineError):
     def __init__(self, fetched: FetchResult):
         super().__init__(f"HTTP {fetched.status}")
         self.fetched = fetched
-
-
-def decode_html(body: bytes, content_type: str) -> str:
-    """BOM, luego cabecera, luego meta charset y por ultimo UTF-8."""
-    if body.startswith(b"\xef\xbb\xbf"):
-        return body.decode("utf-8-sig", errors="replace")
-    candidates = []
-    if header := re.search(r"charset\s*=\s*[\"']?([\w.:-]+)", content_type, re.I):
-        candidates.append(header.group(1))
-    if meta := _CHARSET.search(body[:4096]):
-        candidates.append(meta.group(1).decode("ascii", errors="replace"))
-    for name in candidates:
-        try:
-            return body.decode(name, errors="replace")
-        except (LookupError, ValueError):
-            continue
-    return body.decode("utf-8", errors="replace")
 
 
 class Scraper:
