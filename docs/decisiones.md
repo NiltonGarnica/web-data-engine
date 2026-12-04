@@ -107,3 +107,6 @@ deben poder compararse y guardarse.
 
 **D36. Sin dependencias nuevas.** `datasketch` cubre MinHash, pero implementarlo es objetivo
 académico y NumPy ya estaba.
+
+**D37. PostgreSQL 16 del proyecto en Docker, puerto 5433 (sustituye la última frase de D32).** Aislado
+del servicio de Windows y repetible en otra computadora. La contraseña se genera al azar en `.env`.

@@ -23,34 +23,29 @@ cd web-data-engine
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-Copy-Item .env.example .env
 ```
 
 No hace falta `playwright install`: solo se usa como cliente CDP.
 
 ## Base de datos (opcional)
 
-Sin ella, el motor trabaja solo con archivos. Para activarla con PostgreSQL 16:
+Sin ella, el motor trabaja solo con archivos. Con Docker se usa un PostgreSQL propio en el puerto
+5433, que no toca ningún PostgreSQL ya instalado. Desde la carpeta del proyecto:
 
-1. Crea el usuario; pedirá la contraseña nueva dos veces y luego la de `postgres`:
-
-   ```powershell
-   & "C:\Program Files\PostgreSQL\16\bin\createuser.exe" -h localhost -U postgres --pwprompt web_data_engine
-   ```
-
-2. Crea la base:
+1. Crea `.env` con una contraseña aleatoria (si ya tienes `.env`, añade a mano las dos líneas
+   `POSTGRES_PASSWORD` y `DATABASE_URL`):
 
    ```powershell
-   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -h localhost -U postgres -O web_data_engine web_data_engine
+   python scripts/preparar_env.py
    ```
 
-3. En `.env`, con tu contraseña (codifica en formato URL `@`, `:`, `/` o `%`):
+2. Arranca PostgreSQL:
 
-   ```env
-   DATABASE_URL=postgresql+psycopg://web_data_engine:TU_CONTRASEÑA@localhost:5432/web_data_engine
+   ```powershell
+   docker compose up -d --wait
    ```
 
-4. Crea las tablas e importa lo que ya tengas en archivos:
+3. Crea las tablas e importa lo que ya tengas en archivos:
 
    ```powershell
    alembic upgrade head
@@ -60,7 +55,8 @@ Sin ella, el motor trabaja solo con archivos. Para activarla con PostgreSQL 16:
    python -m scripts.sincronizar
    ```
 
-En otra computadora se repiten los pasos: mismas tablas, datos independientes.
+No borres `.env`: la contraseña queda fijada al crear la base. Para usar otro PostgreSQL basta con
+cambiar `DATABASE_URL`. En otra computadora se repiten los pasos: mismas tablas, datos independientes.
 
 ## Uso
 
