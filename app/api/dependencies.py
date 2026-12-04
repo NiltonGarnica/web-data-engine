@@ -8,6 +8,7 @@ from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
+from app.services.search import SearchService
 
 
 def get_scraper(request: Request) -> Scraper:
@@ -47,3 +48,10 @@ def require_catalog(request: Request) -> Catalog:
 
 CatalogDep = Annotated[Catalog | None, Depends(get_catalog)]
 RequiredCatalogDep = Annotated[Catalog, Depends(require_catalog)]
+
+
+def get_search(request: Request) -> SearchService:
+    return request.app.state.search
+
+
+SearchDep = Annotated[SearchService, Depends(get_search)]

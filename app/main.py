@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.routes import bronze, health, jobs, processing, scraping
+from app.api.routes import bronze, health, jobs, processing, scraping, search
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
@@ -15,6 +15,7 @@ from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
+from app.services.search import SearchService
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.scraper = Scraper(settings)
     app.state.bronze = BronzeStore(settings.data_directory)
     app.state.silver = SilverStore(settings.data_directory)
+    app.state.search = SearchService(app.state.silver)
     database = None
     if settings.database_url is not None:
         database = Database(settings.database_url.get_secret_value())
@@ -43,9 +45,15 @@ app.include_router(scraping.router)
 app.include_router(bronze.router)
 app.include_router(processing.router)
 app.include_router(jobs.router)
+app.include_router(search.router)
 
 
-_STATUS = {"document_not_found": 404, "database_error": 503, "not_configured": 503}
+_STATUS = {
+    "document_not_found": 404,
+    "database_error": 503,
+    "not_configured": 503,
+    "scrape_failed": 502,
+}
 
 
 @app.exception_handler(EngineError)

@@ -84,3 +84,7 @@ class DatabaseError(EngineError):
 
 class NotConfiguredError(EngineError):
     code = "not_configured"
+
+
+class ScrapeFailedError(EngineError):
+    code = "scrape_failed"
