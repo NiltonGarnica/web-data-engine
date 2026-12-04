@@ -131,3 +131,7 @@ auditarse aunque cambien las reglas de limpieza después.
 
 **D45. Las tablas Gold son Parquet escritas con Polars.** Formato columnar, legible por cualquier
 motor y producido por el código ya verificado en la Fase 4.
+
+**D46. Trabajos en segundo plano dentro del proceso, sin Redis ni Celery.** Con un solo proceso de
+servidor basta; la sección «Tecnologías futuras» de la especificación los reserva para cuando haya
+una necesidad medible.

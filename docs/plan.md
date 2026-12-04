@@ -13,8 +13,8 @@
 | 8 | TF-IDF, BM25 y ranking | Hecho |
 | 9 | Adaptive Context Optimizer | Hecho (sin mejora real; falta medir con un LLM) |
 | 10 | Capa Gold | Hecho |
-| 11 | API REST completa | Siguiente |
-| 12 | Dashboard | Pendiente |
+| 11 | API REST completa | Hecho |
+| 12 | Dashboard | Siguiente |
 | 13 | Dataset Builder | Pendiente |
 | 14 | Seguridad y pruebas de carga | Pendiente |
 | 15 | Documentación y evaluación final | Pendiente |
