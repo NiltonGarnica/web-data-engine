@@ -68,3 +68,7 @@ class CorruptDocumentError(EngineError):
 
 class ProcessingError(EngineError):
     code = "processing_error"
+
+
+class EngineOperationError(EngineError):
+    code = "engine_operation_error"
