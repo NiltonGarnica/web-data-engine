@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response
 
-from app.api.dependencies import BronzeDep
+from app.api.dependencies import BronzeDep, CatalogDep
 from app.medallion.pipeline import read_html
 from app.parsers.html_parser import parse_html
 from app.schemas.bronze import BronzeDocument, BronzePage
@@ -16,9 +16,12 @@ router = APIRouter(tags=["bronze"])
 @router.get("/bronze")
 async def list_bronze(
     store: BronzeDep,
+    catalog: CatalogDep,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> BronzePage:
+    if catalog is not None:
+        return await asyncio.to_thread(catalog.list_bronze, limit, offset)
     return await asyncio.to_thread(store.list, limit, offset)
 
 

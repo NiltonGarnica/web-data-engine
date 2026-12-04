@@ -102,6 +102,7 @@ class SilverDocument(BaseModel):
     validation_issues: list[str] = []
     processing_ms: float
     created_at: datetime
+    storage_warnings: list[str] = []
 
 
 class SilverSummary(BaseModel):

@@ -2,6 +2,8 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from app.core.exceptions import NotConfiguredError
+from app.database.catalog import Catalog
 from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
@@ -30,3 +32,18 @@ def get_pipeline(request: Request) -> ProcessingPipeline:
 
 SilverDep = Annotated[SilverStore, Depends(get_silver)]
 PipelineDep = Annotated[ProcessingPipeline, Depends(get_pipeline)]
+
+
+def get_catalog(request: Request) -> Catalog | None:
+    return request.app.state.catalog
+
+
+def require_catalog(request: Request) -> Catalog:
+    catalog = request.app.state.catalog
+    if catalog is None:
+        raise NotConfiguredError("Esta funcion necesita DATABASE_URL")
+    return catalog
+
+
+CatalogDep = Annotated[Catalog | None, Depends(get_catalog)]
+RequiredCatalogDep = Annotated[Catalog, Depends(require_catalog)]

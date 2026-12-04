@@ -72,6 +72,7 @@ class ScrapeResult(BaseModel):
     warnings: list[str] = []
     attempts: int = 0
     bronze_id: UUID | None = Field(None, description="Registro guardado en Bronze")
+    job_id: UUID | None = Field(None, description="Trabajo registrado en PostgreSQL")
     started_at: datetime
     duration_ms: float
     error: ErrorInfo | None = None

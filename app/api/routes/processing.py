@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import PipelineDep, SilverDep
+from app.api.dependencies import CatalogDep, PipelineDep, SilverDep
 from app.core.exceptions import EngineError
 from app.medallion.silver import summarize
 from app.schemas.silver import (
@@ -47,10 +47,13 @@ async def process(
 @router.get("/silver")
 async def list_silver(
     store: SilverDep,
+    catalog: CatalogDep,
     bronze_id: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SilverPage:
+    if catalog is not None:
+        return await asyncio.to_thread(catalog.list_silver, limit, offset, bronze_id)
     return await asyncio.to_thread(store.list, limit, offset, bronze_id)
 
 

@@ -5,10 +5,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.routes import bronze, health, processing, scraping
+from app.api.routes import bronze, health, jobs, processing, scraping
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
+from app.database.catalog import Catalog
+from app.database.connection import Database
 from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
@@ -22,9 +24,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.scraper = Scraper(settings)
     app.state.bronze = BronzeStore(settings.data_directory)
     app.state.silver = SilverStore(settings.data_directory)
-    app.state.pipeline = ProcessingPipeline(app.state.bronze, app.state.silver)
+    database = None
+    if settings.database_url is not None:
+        database = Database(settings.database_url.get_secret_value())
+    app.state.catalog = Catalog(database) if database else None
+    app.state.pipeline = ProcessingPipeline(app.state.bronze, app.state.silver, app.state.catalog)
     yield
     await app.state.scraper.close()
+    if database:
+        database.close()
 
 
 app = FastAPI(title="Web Data Engine", version="0.1.0", lifespan=lifespan)
@@ -34,9 +42,13 @@ app.include_router(health.router)
 app.include_router(scraping.router)
 app.include_router(bronze.router)
 app.include_router(processing.router)
+app.include_router(jobs.router)
+
+
+_STATUS = {"document_not_found": 404, "database_error": 503, "not_configured": 503}
 
 
 @app.exception_handler(EngineError)
 async def engine_error(request: Request, exc: EngineError) -> JSONResponse:
-    status = 404 if exc.code == "document_not_found" else 500
+    status = _STATUS.get(exc.code, 500)
     return JSONResponse({"error": {"code": exc.code, "message": str(exc)}}, status_code=status)
