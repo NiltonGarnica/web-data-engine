@@ -7,8 +7,8 @@
 | 2 | Almacenamiento Bronze | Hecho |
 | 3 | Preprocesamiento y Silver | Hecho |
 | 4 | Pandas y Polars | Hecho |
-| 5 | Benchmark Engine | Siguiente |
-| 6 | PostgreSQL y migraciones | Pendiente |
+| 5 | Benchmark Engine | Hecho (5 M omitido por memoria) |
+| 6 | PostgreSQL y migraciones | Siguiente |
 | 7 | Deduplicación | Pendiente |
 | 8 | TF-IDF, BM25 y ranking | Pendiente |
 | 9 | Adaptive Context Optimizer | Pendiente |

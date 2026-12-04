@@ -73,3 +73,14 @@ JSONL de Pandas). NumPy llega a través de Pandas. DuckDB se evaluará en la Fas
 
 **D22. Operaciones declarativas.** `PipelineSpec` describe la secuencia en datos validados, sin
 ejecutar código recibido, y la misma sirve para todos los motores.
+
+**D23. Medir en procesos aislados.** Un motor no hereda memoria, cachés ni hilos de otro.
+
+**D24. Sin equivalencia no hay comparación.** Se compara el resultado completo, no una muestra.
+
+**D25. Desactivar la limitación de energía solo en el proceso medido.** No cambia el sistema, y sin
+ello los motores de un hilo salían perjudicados.
+
+**D26. No forzar tamaños.** Un tamaño que no cabe en memoria se omite y se declara.
+
+**D27. psutil y numpy.** psutil mide memoria y CPU; numpy genera datos y compara resultados.

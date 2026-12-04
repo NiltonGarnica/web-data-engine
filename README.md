@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 4 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 5 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -61,6 +61,8 @@ La API no tiene autenticación: no la expongas fuera de tu equipo.
 
 Comprobar que Pandas y Polars coinciden con tus documentos: `python -m scripts.comparar_motores`
 
+Benchmarks: `python -m scripts.benchmark --sizes 1000 100000`. Cierra programas pesados antes.
+
 ## Pruebas
 
 ```powershell
@@ -77,5 +79,6 @@ pytest -m integration   # con Lightpanda real
 - [Fase 2: Bronze](docs/fase-2.md)
 - [Fase 3: Silver](docs/fase-3.md) y [sus algoritmos](docs/algoritmos-fase-3.md)
 - [Fase 4: motores](docs/fase-4.md) y [Pandas y Polars por dentro](docs/pandas-y-polars.md)
+- [Fase 5: benchmarks](docs/fase-5.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)
