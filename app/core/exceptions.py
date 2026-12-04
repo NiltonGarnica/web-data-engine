@@ -76,3 +76,11 @@ class EngineOperationError(EngineError):
 
 class BenchmarkError(EngineError):
     code = "benchmark_error"
+
+
+class DatabaseError(EngineError):
+    code = "database_error"
+
+
+class NotConfiguredError(EngineError):
+    code = "not_configured"

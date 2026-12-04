@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,7 +29,14 @@ class Settings(BaseSettings):
     # Excepciones SSRF exactas "host:puerto". Vacio por defecto; lo usan las pruebas.
     allowed_private_hosts: set[str] = set()
     data_directory: Path = Path("./data")
+    # Sin base de datos, el motor trabaja solo con archivos.
+    database_url: SecretStr | None = None
     log_level: str = "INFO"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return value or None
 
 
 @lru_cache

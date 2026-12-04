@@ -8,11 +8,17 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-m 'not integration'"
-markers = ["integration: requiere Lightpanda en ejecucion"]
+addopts = "-m 'not integration and not database'"
+markers = [
+    "integration: requiere Lightpanda en ejecucion",
+    "database: requiere TEST_DATABASE_URL con permiso para crear bases",
+]
 
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*" = ["E501"]  # generado por Alembic

@@ -12,3 +12,6 @@ polars>=2,<3
 pyarrow>=20
 numpy>=2
 psutil>=6
+sqlalchemy>=2,<3
+alembic>=1.14,<2
+psycopg[binary]>=3.2,<4
