@@ -9,8 +9,8 @@
 | 4 | Pandas y Polars | Hecho |
 | 5 | Benchmark Engine | Hecho (5 M omitido por memoria) |
 | 6 | PostgreSQL y migraciones | Hecho (falta crear la base en el servicio de Windows) |
-| 7 | Deduplicación | Siguiente |
-| 8 | TF-IDF, BM25 y ranking | Pendiente |
+| 7 | Deduplicación | Hecho |
+| 8 | TF-IDF, BM25 y ranking | Siguiente |
 | 9 | Adaptive Context Optimizer | Pendiente |
 | 10 | Capa Gold | Pendiente |
 | 11 | API REST completa | Pendiente |

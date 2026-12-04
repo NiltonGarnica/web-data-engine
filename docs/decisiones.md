@@ -96,3 +96,14 @@ trabajo y otra computadora reconstruye las tablas con migraciones.
 
 **D32. Dependencias nuevas:** sqlalchemy (acceso y modelos), alembic (migraciones), psycopg
 (controlador). No se añade Docker Compose: PostgreSQL ya existe en Windows.
+
+**D33. MinHash LSH propone y Jaccard exacto confirma.** Con la estimación sola, la precisión bajó a
+0,90; con confirmación fue 1,00 y el coste añadido, despreciable.
+
+**D34. SimHash se implementa, pero no decide.** A 3 bits recuperó el 47 % de las parejas reales.
+
+**D35. Hash estable (BLAKE2b) en lugar de `hash()`.** El de Python cambia en cada proceso; las firmas
+deben poder compararse y guardarse.
+
+**D36. Sin dependencias nuevas.** `datasketch` cubre MinHash, pero implementarlo es objetivo
+académico y NumPy ya estaba.

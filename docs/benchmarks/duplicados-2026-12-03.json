@@ -1,0 +1,158 @@
+[
+  {
+    "documents": 500,
+    "pairs": 124750,
+    "true_pairs": 87,
+    "seconds": {
+      "shingles": 0.15697999999974854,
+      "jaccard_all_pairs_sets": 0.4164027000006172,
+      "jaccard_all_pairs_arrays": 0.6757457999992766,
+      "minhash_signatures": 0.07667210000363411,
+      "lsh_search": 0.0142000999985612,
+      "lsh_verify": 0.0015233000012813136,
+      "simhash": 0.19610540000576293,
+      "simhash_index": 0.001538800002890639
+    },
+    "shingle_bytes_per_document": {
+      "array": 3070.8,
+      "set": 45379.864
+    },
+    "lsh_candidates": 169,
+    "quality": {
+      "lsh+jaccard": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "found": 87
+      },
+      "lsh+estimate": {
+        "precision": 0.9148936170212766,
+        "recall": 0.9885057471264368,
+        "found": 94
+      },
+      "simhash<=3": {
+        "precision": 0.9512195121951219,
+        "recall": 0.4482758620689655,
+        "found": 41
+      },
+      "simhash<=6": {
+        "precision": 0.8235294117647058,
+        "recall": 0.8045977011494253,
+        "found": 85
+      },
+      "simhash<=10": {
+        "precision": 0.6771653543307087,
+        "recall": 0.9885057471264368,
+        "found": 127
+      },
+      "simhash<=14": {
+        "precision": 0.5471698113207547,
+        "recall": 1.0,
+        "found": 159
+      }
+    },
+    "minhash_mean_error": 0.023998445016983,
+    "simhash_distance_of_true_pairs": {
+      "median": 4,
+      "max": 11
+    }
+  },
+  {
+    "documents": 2000,
+    "pairs": 1999000,
+    "true_pairs": 354,
+    "seconds": {
+      "shingles": 0.6126938999950653,
+      "jaccard_all_pairs_sets": 9.05890139999974,
+      "jaccard_all_pairs_arrays": 11.717914499997278,
+      "minhash_signatures": 0.29150210000079824,
+      "lsh_search": 0.048821299998962786,
+      "lsh_verify": 0.006589500000700355,
+      "simhash": 0.8134354000067106,
+      "simhash_index": 0.005607400002190843
+    },
+    "shingle_bytes_per_document": {
+      "array": 3082.62,
+      "set": 45641.768
+    },
+    "lsh_candidates": 683,
+    "quality": {
+      "lsh+jaccard": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "found": 354
+      },
+      "lsh+estimate": {
+        "precision": 0.9,
+        "recall": 0.9915254237288136,
+        "found": 390
+      },
+      "simhash<=3": {
+        "precision": 0.9595375722543352,
+        "recall": 0.4689265536723164,
+        "found": 173
+      },
+      "simhash<=6": {
+        "precision": 0.8347107438016529,
+        "recall": 0.8559322033898306,
+        "found": 363
+      },
+      "simhash<=10": {
+        "precision": 0.674373795761079,
+        "recall": 0.9887005649717514,
+        "found": 519
+      },
+      "simhash<=14": {
+        "precision": 0.543778801843318,
+        "recall": 1.0,
+        "found": 651
+      }
+    },
+    "minhash_mean_error": 0.02318060360848569,
+    "simhash_distance_of_true_pairs": {
+      "median": 4.0,
+      "max": 12
+    }
+  },
+  {
+    "documents": 5000,
+    "pairs": 12497500,
+    "true_pairs": 855,
+    "seconds": {
+      "shingles": 1.6514912999991793,
+      "jaccard_all_pairs_sets": 56.49384319999808,
+      "jaccard_all_pairs_arrays": 73.67384419999871,
+      "minhash_signatures": 0.7674111000014818,
+      "lsh_search": 0.11111220000020694,
+      "lsh_verify": 0.015605100001266692,
+      "simhash": 2.1051299999962794,
+      "simhash_index": 0.07666500000050291
+    },
+    "shingle_bytes_per_document": {
+      "array": 3084.784,
+      "set": 45648.6784
+    },
+    "lsh_candidates": 1656,
+    "quality": {
+      "lsh+jaccard": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "found": 855
+      },
+      "lsh+estimate": {
+        "precision": 0.9013785790031813,
+        "recall": 0.9941520467836257,
+        "found": 943
+      },
+      "simhash<=3": {
+        "precision": 0.9622641509433962,
+        "recall": 0.47719298245614034,
+        "found": 424
+      }
+    },
+    "minhash_mean_error": 0.022131341687398148,
+    "simhash_distance_of_true_pairs": {
+      "median": 4,
+      "max": 12
+    }
+  }
+]
