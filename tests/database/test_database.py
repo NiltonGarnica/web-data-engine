@@ -344,3 +344,33 @@ async def test_api(env, database):
         assert client.get(f"/jobs/{rejected['job_id']}").json()["error_code"] == (
             "unsafe_destination"
         )
+
+
+async def test_gold_con_varias_fuentes(env, database, tmp_path):
+    from app.database.models import GoldResult as GoldRow
+    from app.database.models import GoldResultSource
+    from app.medallion.gold import GoldStore
+    from app.schemas.context import ContextRequest
+    from app.services.context import ContextService
+    from app.services.search import SearchService
+
+    catalog, bronze, silver, pipeline = env
+    for url in ("https://a.example/x", "https://b.example/y"):
+        result = await store_bronze(bronze, scraped(url=url, body=f"<h1>T</h1><p>{WORDS} {url}"))
+        pipeline.process(result.bronze_id, RULES)
+    service = ContextService(SearchService(silver), bronze)
+    request = ContextRequest(query="palabra1 example", budget_tokens=400, include_duplicates=True)
+    response = service.build(request)
+    record = GoldStore(tmp_path).save_result(request, response, response.considered)
+    for _ in range(2):  # idempotente
+        catalog.record_gold(record)
+    with database.session() as session:
+        row = session.get(GoldRow, record.id)
+        assert row.optimized_tokens == record.tokens.selected
+        assert len(row.sources) == len(record.references) >= 2
+        assert {s.silver_document_id for s in row.sources} == {
+            r.silver_id for r in record.references
+        }
+    with database.engine.begin() as connection:
+        connection.execute(text("DELETE FROM silver_documents"))
+    assert count(database, GoldResultSource) == count(database, GoldRow) == 0
