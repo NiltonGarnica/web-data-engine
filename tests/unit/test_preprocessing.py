@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -197,13 +198,18 @@ def test_bloques_repetidos():
 def test_jaccard():
     a, b = shingles("uno dos tres cuatro cinco seis"), shingles("uno dos tres cuatro cinco siete")
     assert jaccard(a, a) == 1 and jaccard(a, b) == pytest.approx(1 / 3)
-    assert shingles("...") == frozenset() and jaccard(frozenset(), frozenset()) == 1
+    empty = shingles("...")
+    assert len(empty) == 0 and jaccard(empty, empty) == 1
     assert text_fingerprint("Hola  Mundo") == text_fingerprint("hola mundo")
 
 
-@given(st.frozensets(st.integers()), st.frozensets(st.integers()))
+SETS = st.frozensets(st.integers(0, 2**64 - 1)).map(lambda v: np.array(sorted(v), dtype=np.uint64))
+
+
+@given(SETS, SETS)
 def test_propiedades_jaccard(a, b):
-    assert 0 <= jaccard(a, b) <= 1 and jaccard(a, b) == jaccard(b, a)
+    reference = len(set(a) & set(b)) / len(set(a) | set(b)) if len(a) or len(b) else 1
+    assert jaccard(a, b) == jaccard(b, a) == reference
     assert jaccard(a, b) <= upper_bound(a, b)
 
 
