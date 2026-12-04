@@ -1,0 +1,66 @@
+# Web Data Engine
+
+Motor de extracción y procesamiento de información web para sistemas de IA.
+**Estado: Fases 0 y 1 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+
+## Requisitos
+
+- Python 3.12 o superior y Docker.
+- Lightpanda en `ws://localhost:9222`. Si ya tienes el contenedor: `docker start lightpanda`.
+  En un equipo nuevo:
+
+  ```powershell
+  docker run -d --name lightpanda -p 127.0.0.1:9222:9222 lightpanda/browser:nightly
+  ```
+
+## Instalación
+
+Clona en una ruta corta: con rutas muy largas, pip falla en Windows.
+
+```powershell
+git clone URL_DEL_REPOSITORIO
+cd web-data-engine
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+```
+
+No hace falta `playwright install`: solo se usa como cliente CDP.
+
+## Uso
+
+```powershell
+uvicorn app.main:app --reload --loop asyncio:ProactorEventLoop
+```
+
+En Windows `--loop` es obligatorio junto a `--reload` (decisión D5). Documentación interactiva
+en <http://localhost:8000/docs>.
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | /health | Estado del servicio |
+| GET | /health/browser | Abre una página CDP real |
+| POST | /scrape | Extraer una URL |
+| POST | /scrape/batch | Extraer hasta 50 URLs |
+| POST | /crawl | Recorrer enlaces del mismo host |
+
+Sin servidor: `python -m scripts.extraer https://www.python.org`
+
+La API no tiene autenticación: no la expongas fuera de tu equipo.
+
+## Pruebas
+
+```powershell
+pytest                  # unitarias, sin Internet ni Lightpanda
+pytest -m integration   # con Lightpanda real
+```
+
+## Documentación
+
+- [Arquitectura](docs/arquitectura.md)
+- [Plan y pendientes](docs/plan.md)
+- [Fase 0: entorno](docs/fase-0.md)
+- [Fase 1: resultados](docs/fase-1.md)
+- [Decisiones](docs/decisiones.md)
+- [Conceptos](docs/conceptos.md)

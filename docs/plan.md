@@ -1,0 +1,27 @@
+# Plan
+
+| Fase | Entregable | Estado |
+|---|---|---|
+| 0 | Inspección del entorno | Hecho |
+| 1 | Extractor con Lightpanda | Hecho |
+| 2 | Almacenamiento Bronze | Siguiente |
+| 3 | Preprocesamiento y Silver | Pendiente |
+| 4 | Pandas y Polars | Pendiente |
+| 5 | Benchmark Engine | Pendiente |
+| 6 | PostgreSQL y migraciones | Pendiente |
+| 7 | Deduplicación | Pendiente |
+| 8 | TF-IDF, BM25 y ranking | Pendiente |
+| 9 | Adaptive Context Optimizer | Pendiente |
+| 10 | Capa Gold | Pendiente |
+| 11 | API REST completa | Pendiente |
+| 12 | Dashboard | Pendiente |
+| 13 | Dataset Builder | Pendiente |
+| 14 | Seguridad y pruebas de carga | Pendiente |
+| 15 | Documentación y evaluación final | Pendiente |
+
+Cada fase termina con pruebas superadas, resultados reales documentados y commits.
+
+## Pendiente de autorización
+
+- Recrear Lightpanda con `--block-private-networks` (D3) y `--cdp-max-message-size` (D4).
+- Base de datos en el PostgreSQL 16 de Windows o en un contenedor nuevo (Fase 6).
