@@ -88,3 +88,7 @@ class NotConfiguredError(EngineError):
 
 class ScrapeFailedError(EngineError):
     code = "scrape_failed"
+
+
+class BusyError(EngineError):
+    code = "busy"
