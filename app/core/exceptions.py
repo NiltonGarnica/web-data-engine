@@ -72,3 +72,7 @@ class ProcessingError(EngineError):
 
 class EngineOperationError(EngineError):
     code = "engine_operation_error"
+
+
+class BenchmarkError(EngineError):
+    code = "benchmark_error"
