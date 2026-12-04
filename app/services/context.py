@@ -139,6 +139,7 @@ class ContextService:
             exact_tokens=self.counter.exact,
             candidates=candidates,
             whole_documents=whole_used,
+            considered=[d.id for d in documents],
             processing_ms=round((time.perf_counter() - start) * 1000, 2),
         )
 

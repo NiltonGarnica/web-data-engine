@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 from app.core.exceptions import NotConfiguredError
 from app.database.catalog import Catalog
 from app.medallion.bronze import BronzeStore
+from app.medallion.gold import GoldStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
@@ -63,3 +64,10 @@ def get_context(request: Request) -> ContextService:
 
 
 ContextDep = Annotated[ContextService, Depends(get_context)]
+
+
+def get_gold(request: Request) -> GoldStore:
+    return request.app.state.gold
+
+
+GoldDep = Annotated[GoldStore, Depends(get_gold)]
