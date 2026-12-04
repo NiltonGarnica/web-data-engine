@@ -19,7 +19,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -191,7 +191,8 @@ class GoldResult(WithId, WithCreation, Base):
         CheckConstraint("original_tokens >= 0 AND optimized_tokens >= 0", name="tokens"),
     )
 
-    silver_document_id: Mapped[UUID] = mapped_column(
+    # Documento principal (el del primer fragmento). Todos van en gold_result_sources.
+    silver_document_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("silver_documents.id", ondelete="CASCADE"), index=True
     )
     query: Mapped[str]
@@ -200,6 +201,26 @@ class GoldResult(WithId, WithCreation, Base):
     original_tokens: Mapped[int]
     optimized_tokens: Mapped[int]
     meta: Mapped[dict[str, Any]] = mapped_column("metadata", server_default=text("'{}'::jsonb"))
+
+    sources: Mapped[list["GoldResultSource"]] = relationship(passive_deletes=True)
+
+
+class GoldResultSource(Base):
+    """Fragmentos de cada documento Silver que forman un resultado Gold."""
+
+    __tablename__ = "gold_result_sources"
+    __table_args__ = (CheckConstraint("reference_number > 0", name="reference_number"),)
+
+    gold_result_id: Mapped[UUID] = mapped_column(
+        ForeignKey("gold_results.id", ondelete="CASCADE"), primary_key=True
+    )
+    reference_number: Mapped[int] = mapped_column(primary_key=True)
+    silver_document_id: Mapped[UUID] = mapped_column(
+        ForeignKey("silver_documents.id", ondelete="CASCADE"), index=True
+    )
+    block_positions: Mapped[list[int]] = mapped_column(ARRAY(Integer))
+    tokens: Mapped[int]
+    relevance: Mapped[float]
 
 
 class BenchmarkRun(WithId, Base):

@@ -4,6 +4,7 @@ from app.config import get_settings
 from app.database.catalog import Catalog
 from app.database.connection import Database
 from app.medallion.bronze import BronzeStore
+from app.medallion.gold import GoldStore
 from app.medallion.silver import SilverStore
 
 
@@ -16,11 +17,17 @@ def main() -> int:
     root = settings.data_directory
     try:
         report = Catalog(database).sync(
-            BronzeStore(root), SilverStore(root), root / "benchmarks" / "results"
+            BronzeStore(root),
+            SilverStore(root),
+            root / "benchmarks" / "results",
+            GoldStore(root),
         )
     finally:
         database.close()
-    print(f"bronze={report.bronze} silver={report.silver} benchmarks={report.benchmarks}")
+    print(
+        f"bronze={report.bronze} silver={report.silver} "
+        f"benchmarks={report.benchmarks} gold={report.gold}"
+    )
     for error in report.errors:
         print("ERROR", error)
     return int(bool(report.errors))

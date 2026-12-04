@@ -10,11 +10,12 @@ from uuid import UUID
 
 from app.core.exceptions import DatabaseError, EngineError
 from app.database.connection import Database
-from app.database.repositories import benchmarks, documents, jobs
+from app.database.repositories import benchmarks, documents, gold, jobs
 from app.medallion.bronze import BronzeStore
 from app.medallion.silver import SilverStore
 from app.schemas.benchmark import BenchmarkReport
 from app.schemas.bronze import BronzeDocument, BronzePage
+from app.schemas.gold import GoldResult as GoldRecord
 from app.schemas.jobs import JobInfo, SyncReport
 from app.schemas.scraping import ScrapeResult
 from app.schemas.silver import SilverDocument, SilverPage
@@ -38,6 +39,10 @@ class Catalog:
         with self.database.session() as session:
             documents.save_bronze(session, record)
             documents.save_silver(session, document)
+
+    def record_gold(self, record: GoldRecord) -> None:
+        with self.database.session() as session:
+            gold.save_gold(session, record)
 
     def set_bronze_status(self, document_id: UUID, status: str) -> None:
         with self.database.session() as session:
@@ -63,7 +68,9 @@ class Catalog:
             "expected_revision": expected,
         }
 
-    def sync(self, bronze: BronzeStore, silver: SilverStore, benchmark_dir=None) -> SyncReport:
+    def sync(
+        self, bronze: BronzeStore, silver: SilverStore, benchmark_dir=None, gold_store=None
+    ) -> SyncReport:
         """Reconstruye el indice desde los archivos. Un registro danado no detiene al resto."""
         current, expected = self.database.revision()
         if current != expected:
@@ -108,4 +115,11 @@ class Catalog:
             report.benchmarks += attempt(
                 f"benchmark {path.name}", lambda s, d=data: benchmarks.save_report(s, d)
             )
+        for identifier in gold_store.result_ids() if gold_store else []:
+            try:
+                item = gold_store.get_result(identifier)
+            except EngineError as exc:
+                report.errors.append(f"gold {identifier}: {exc.code}")
+                continue
+            report.gold += attempt(f"gold {identifier}", lambda s, g=item: gold.save_gold(s, g))
         return report
