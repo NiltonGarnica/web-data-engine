@@ -5,8 +5,8 @@
 | 0 | Inspección del entorno | Hecho |
 | 1 | Extractor con Lightpanda | Hecho |
 | 2 | Almacenamiento Bronze | Hecho |
-| 3 | Preprocesamiento y Silver | Siguiente |
-| 4 | Pandas y Polars | Pendiente |
+| 3 | Preprocesamiento y Silver | Hecho |
+| 4 | Pandas y Polars | Siguiente |
 | 5 | Benchmark Engine | Pendiente |
 | 6 | PostgreSQL y migraciones | Pendiente |
 | 7 | Deduplicación | Pendiente |

@@ -23,3 +23,13 @@ cálculo largo lo bloquearía todo; por eso el parser corre en un hilo.
 
 **SSRF** es engañar a un servidor para que visite direcciones internas. **DNS rebinding** lo
 intenta cambiando la IP entre la comprobación y el uso. Por eso se valida la IP exacta al conectar.
+
+# Conceptos de las Fases 2 y 3
+
+**Arquitectura Medallion**: Bronze conserva lo original, Silver lo limpia y Gold prepara lo útil.
+Si una regla de limpieza cambia, se vuelve a generar Silver desde Bronze sin visitar la web.
+
+**Idempotencia**: aplicar una normalización dos veces da lo mismo que una.
+
+**Direccionamiento por contenido**: el nombre del archivo es su huella SHA-256; lo idéntico
+comparte archivo y cualquier alteración se detecta.

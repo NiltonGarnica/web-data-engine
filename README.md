@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 2 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 3 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -48,6 +48,10 @@ en <http://localhost:8000/docs>.
 | GET | /bronze/{id} | Registro original |
 | GET | /bronze/{id}/content | Descargar contenido (`variant=raw` o `rendered`) |
 | GET | /documents/{id} | Documento estructurado |
+| POST | /process/{id} | Limpiar un documento Bronze (reglas opcionales) |
+| POST | /process/batch | Limpiar varios |
+| GET | /silver | Listar documentos limpios |
+| GET | /silver/{id} | Documento limpio |
 
 Las extracciones se guardan en `data/bronze`; envía `"store": false` para evitarlo.
 
@@ -69,5 +73,6 @@ pytest -m integration   # con Lightpanda real
 - [Fase 0: entorno](docs/fase-0.md)
 - [Fase 1: resultados](docs/fase-1.md)
 - [Fase 2: Bronze](docs/fase-2.md)
+- [Fase 3: Silver](docs/fase-3.md) y [sus algoritmos](docs/algoritmos-fase-3.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)

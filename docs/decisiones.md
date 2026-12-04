@@ -50,3 +50,13 @@ renderizado contiene lo generado por JavaScript. Son archivos distintos y trazab
 
 **D13. Un fallo de disco no descarta la extracción.** Se devuelve con el aviso `storage_error` y
 sin `bronze_id`. `Set-Cookie` no se guarda.
+
+**D14. Extractor propio en lugar de Trafilatura o BeautifulSoup (cierra D6).** Trafilatura perdió
+gran parte de las páginas de listado, no registra qué elimina y tardó más en las 6 páginas
+comparadas. Se necesita trazabilidad por regla. No se añaden dependencias.
+
+**D15. Conservar ante la duda.** La selección agresiva corresponde a Gold, según la consulta.
+
+**D16. Fechas de tablas como texto ISO con tipo por columna.** Evita ambigüedad al releer JSON.
+
+**D17. Reprocesar crea otra versión Silver.** No sobrescribe y no se compara consigo misma.
