@@ -5,10 +5,10 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.api.dependencies import BronzeDep
+from app.medallion.pipeline import read_html
 from app.parsers.html_parser import parse_html
 from app.schemas.bronze import BronzeDocument, BronzePage
 from app.schemas.scraping import ParsedDocument
-from app.scraping.scraper import decode_html
 
 router = APIRouter(tags=["bronze"])
 
@@ -53,12 +53,6 @@ async def get_document(document_id: UUID, store: BronzeDep) -> ParsedDocument:
 
     def rebuild() -> ParsedDocument:
         record = store.get(document_id)
-        rendered = store.read_rendered(record)
-        if rendered is not None:
-            html = rendered.decode("utf-8", "surrogatepass")
-        else:
-            content_type = record.response_headers.get("content-type", "")
-            html = decode_html(store.read_raw(record), content_type)
-        return parse_html(html, record.final_url)
+        return parse_html(read_html(store, record), record.final_url)
 
     return await asyncio.to_thread(rebuild)

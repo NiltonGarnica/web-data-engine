@@ -3,6 +3,8 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.medallion.bronze import BronzeStore
+from app.medallion.pipeline import ProcessingPipeline
+from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 
 
@@ -16,3 +18,15 @@ def get_bronze(request: Request) -> BronzeStore:
 
 ScraperDep = Annotated[Scraper, Depends(get_scraper)]
 BronzeDep = Annotated[BronzeStore, Depends(get_bronze)]
+
+
+def get_silver(request: Request) -> SilverStore:
+    return request.app.state.silver
+
+
+def get_pipeline(request: Request) -> ProcessingPipeline:
+    return request.app.state.pipeline
+
+
+SilverDep = Annotated[SilverStore, Depends(get_silver)]
+PipelineDep = Annotated[ProcessingPipeline, Depends(get_pipeline)]

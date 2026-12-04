@@ -5,11 +5,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.routes import bronze, health, scraping
+from app.api.routes import bronze, health, processing, scraping
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
 from app.medallion.bronze import BronzeStore
+from app.medallion.pipeline import ProcessingPipeline
+from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 
 
@@ -19,6 +21,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(settings.log_level)
     app.state.scraper = Scraper(settings)
     app.state.bronze = BronzeStore(settings.data_directory)
+    app.state.silver = SilverStore(settings.data_directory)
+    app.state.pipeline = ProcessingPipeline(app.state.bronze, app.state.silver)
     yield
     await app.state.scraper.close()
 
@@ -29,6 +33,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 app.include_router(health.router)
 app.include_router(scraping.router)
 app.include_router(bronze.router)
+app.include_router(processing.router)
 
 
 @app.exception_handler(EngineError)

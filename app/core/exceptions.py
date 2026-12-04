@@ -64,3 +64,7 @@ class DocumentNotFoundError(EngineError):
 
 class CorruptDocumentError(EngineError):
     code = "corrupt_document"
+
+
+class ProcessingError(EngineError):
+    code = "processing_error"
