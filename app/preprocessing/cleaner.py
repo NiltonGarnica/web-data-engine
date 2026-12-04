@@ -6,6 +6,7 @@ parte importante del texto o el titulo principal.
 
 from selectolax.lexbor import LexborHTMLParser, LexborNode
 
+from app.algorithms.content_density import descend, measure
 from app.parsers.html_parser import visible_text
 from app.schemas.silver import AppliedRule, CleaningRules
 
@@ -70,27 +71,12 @@ def _apply(root: LexborNode, rule: str, selectors: list[str], limit: float | Non
     return record
 
 
-def _non_link_chars(node: LexborNode) -> int:
-    total = linked = 0
-    stack = [(node, False)]
-    while stack:
-        current, in_link = stack.pop()
-        if current.tag == "-text":
-            size = len("".join((current.text(deep=False) or "").split()))
-            total += size
-            linked += size if in_link else 0
-            continue
-        in_link = in_link or current.tag == "a"
-        stack.extend((child, in_link) for child in current.iter(include_text=True))
-    return total - linked
-
-
 def find_main(body: LexborNode) -> tuple[LexborNode, str]:
     """Marca semantica si cubre la mitad del texto sin enlaces; si no, descenso por densidad.
 
     El descenso entra en un hijo solo si conserva el 85 % del texto total sin enlaces.
     """
-    total = _non_link_chars(body)
+    total = measure(body).non_link_chars
     if total == 0:
         return body, "body"
     h1 = body.css_first("h1")
@@ -100,18 +86,13 @@ def find_main(body: LexborNode) -> tuple[LexborNode, str]:
 
     for selector in ("main", '[role="main"]', "article"):
         nodes = body.css(selector)
-        if len(nodes) == 1 and _non_link_chars(nodes[0]) >= 0.5 * total and keeps_title(nodes[0]):
+        if (
+            len(nodes) == 1
+            and measure(nodes[0]).non_link_chars >= 0.5 * total
+            and keeps_title(nodes[0])
+        ):
             return nodes[0], f"semantic:{selector}"
-    current = body
-    while True:
-        best = max(
-            (c for c in current.iter() if c.tag in {"div", "section", "article", "main"}),
-            key=_non_link_chars,
-            default=None,
-        )
-        if best is None or _non_link_chars(best) < 0.85 * total or not keeps_title(best):
-            break
-        current = best
+    current = descend(body)
     return current, "body" if current.mem_id == body.mem_id else "density"
 
 
