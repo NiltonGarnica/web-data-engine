@@ -11,6 +11,7 @@ from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
 from app.services.search import SearchService
+from app.services.tasks import TaskManager
 
 
 def get_scraper(request: Request) -> Scraper:
@@ -71,3 +72,10 @@ def get_gold(request: Request) -> GoldStore:
 
 
 GoldDep = Annotated[GoldStore, Depends(get_gold)]
+
+
+def get_tasks(request: Request) -> TaskManager:
+    return request.app.state.tasks
+
+
+TasksDep = Annotated[TaskManager, Depends(get_tasks)]

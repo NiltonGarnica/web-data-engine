@@ -5,7 +5,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api.routes import bronze, context, gold, health, jobs, processing, scraping, search
+from app.api.routes import (
+    analytics,
+    benchmark,
+    bronze,
+    context,
+    gold,
+    health,
+    jobs,
+    processing,
+    scraping,
+    search,
+    tasks,
+)
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
@@ -18,12 +30,15 @@ from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
 from app.services.search import SearchService
+from app.services.tasks import TaskManager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
+    app.state.settings = settings
+    app.state.tasks = TaskManager()
     app.state.scraper = Scraper(settings)
     app.state.bronze = BronzeStore(settings.data_directory)
     app.state.silver = SilverStore(settings.data_directory)
@@ -36,6 +51,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.catalog = Catalog(database) if database else None
     app.state.pipeline = ProcessingPipeline(app.state.bronze, app.state.silver, app.state.catalog)
     yield
+    await app.state.tasks.close()
     await app.state.scraper.close()
     if database:
         database.close()
@@ -52,6 +68,9 @@ app.include_router(jobs.router)
 app.include_router(search.router)
 app.include_router(context.router)
 app.include_router(gold.router)
+app.include_router(tasks.router)
+app.include_router(analytics.router)
+app.include_router(benchmark.router)
 
 
 _STATUS = {
@@ -59,6 +78,7 @@ _STATUS = {
     "database_error": 503,
     "not_configured": 503,
     "scrape_failed": 502,
+    "busy": 409,
 }
 
 

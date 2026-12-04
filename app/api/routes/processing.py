@@ -3,8 +3,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse
 
-from app.api.dependencies import CatalogDep, PipelineDep, SilverDep
+from app.api.dependencies import CatalogDep, PipelineDep, SilverDep, TasksDep
 from app.core.exceptions import EngineError
 from app.medallion.silver import summarize
 from app.schemas.silver import (
@@ -19,11 +20,13 @@ router = APIRouter(tags=["silver"])
 
 
 # "batch" se declara antes para que no se interprete como identificador.
-@router.post("/process/batch")
-async def process_batch(body: ProcessBatchRequest, pipeline: PipelineDep) -> list[ProcessBatchItem]:
+@router.post("/process/batch", response_model=None)
+async def process_batch(
+    body: ProcessBatchRequest, pipeline: PipelineDep, tasks: TasksDep, background: bool = False
+) -> list[ProcessBatchItem] | JSONResponse:
     """Un documento fallido no detiene a los demas."""
 
-    def run() -> list[ProcessBatchItem]:
+    def run(progress=lambda _: None) -> list[ProcessBatchItem]:
         items = []
         for document_id in body.document_ids:
             try:
@@ -31,8 +34,17 @@ async def process_batch(body: ProcessBatchRequest, pipeline: PipelineDep) -> lis
                 items.append(ProcessBatchItem(bronze_document_id=document_id, silver=silver))
             except EngineError as exc:
                 items.append(ProcessBatchItem(bronze_document_id=document_id, error=exc.code))
+            progress(f"{len(items)}/{len(body.document_ids)}")
         return items
 
+    if background:
+
+        async def work(progress):
+            return await asyncio.to_thread(run, progress)
+
+        task = tasks.submit("process_batch", work)
+        return JSONResponse(task.model_dump(mode="json"), status_code=202,
+                            headers={"Location": f"/tasks/{task.id}"})  # fmt: skip
     return await asyncio.to_thread(run)
 
 
