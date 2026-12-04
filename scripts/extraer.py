@@ -1,17 +1,21 @@
-"""Extrae URLs reales y muestra un resumen en JSON: python -m scripts.extraer URL [URL ...]"""
+"""Extrae URLs, las guarda en Bronze y resume en JSON: python -m scripts.extraer URL [URL ...]"""
 
 import asyncio
 import json
 import sys
 
 from app.config import get_settings
+from app.medallion.bronze import BronzeStore
+from app.medallion.pipeline import store_bronze
 from app.scraping.scraper import Scraper
 
 
 async def main(urls: list[str]) -> None:
     scraper = Scraper(get_settings())
+    store = BronzeStore(get_settings().data_directory)
     try:
         for r in await scraper.scrape_many(urls):
+            await store_bronze(store, r)
             d = r.document
             summary = r.model_dump(
                 mode="json", exclude={"document", "source_html", "rendered_html", "content_hash"}
