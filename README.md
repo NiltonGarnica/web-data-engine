@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 7 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 8 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -84,6 +84,7 @@ en <http://localhost:8000/docs>.
 | POST | /process/batch | Limpiar varios |
 | GET | /silver | Listar documentos limpios |
 | GET | /silver/{id} | Documento limpio |
+| POST | /search | Fragmentos relevantes para una consulta |
 
 Las extracciones se guardan en `data/bronze`; envía `"store": false` para evitarlo.
 
@@ -115,5 +116,6 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 - [Fase 5: benchmarks](docs/fase-5.md)
 - [Fase 6: PostgreSQL](docs/fase-6.md)
 - [Fase 7: deduplicación](docs/fase-7.md) y [sus algoritmos](docs/algoritmos-fase-7.md)
+- [Fase 8: búsqueda](docs/fase-8.md) y [sus algoritmos](docs/algoritmos-fase-8.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)

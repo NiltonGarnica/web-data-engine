@@ -110,3 +110,10 @@ académico y NumPy ya estaba.
 
 **D37. PostgreSQL 16 del proyecto en Docker, puerto 5433 (sustituye la última frase de D32).** Aislado
 del servicio de Windows y repetible en otra computadora. La contraseña se genera al azar en `.env`.
+
+**D38. Métodos léxicos deterministas primero.** No necesitan modelo ni GPU y son explicables. Los
+embeddings quedan como opción; no se añade un modelo sin una necesidad medida.
+
+**D39. Fragmentos por sección por defecto.** Dio el mejor MRR en la evaluación.
+
+**D40. Consultas etiquetadas antes de medir.** Evita ajustar el motor a sus propios resultados.

@@ -8,10 +8,10 @@
 | 3 | Preprocesamiento y Silver | Hecho |
 | 4 | Pandas y Polars | Hecho |
 | 5 | Benchmark Engine | Hecho (5 M omitido por memoria) |
-| 6 | PostgreSQL y migraciones | Hecho (falta arrancar el contenedor) |
+| 6 | PostgreSQL y migraciones | Hecho |
 | 7 | Deduplicación | Hecho |
-| 8 | TF-IDF, BM25 y ranking | Siguiente |
-| 9 | Adaptive Context Optimizer | Pendiente |
+| 8 | TF-IDF, BM25 y ranking | Hecho |
+| 9 | Adaptive Context Optimizer | Siguiente |
 | 10 | Capa Gold | Pendiente |
 | 11 | API REST completa | Pendiente |
 | 12 | Dashboard | Pendiente |
@@ -24,4 +24,3 @@ Cada fase termina con pruebas superadas, resultados reales documentados y commit
 ## Pendiente de autorización
 
 - Recrear Lightpanda con `--block-private-networks` (D3) y `--cdp-max-message-size` (D4).
-- Arrancar el PostgreSQL de Docker (ver README).
