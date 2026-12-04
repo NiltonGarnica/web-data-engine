@@ -38,3 +38,15 @@ pool de procesos.
 | playwright | Cliente CDP |
 | httpx, httpcore, certifi | Descarga con control de conexión y TLS |
 | selectolax | Parser HTML |
+
+**D10. Bronze en archivos direccionados por SHA-256.** Evita documentos grandes en PostgreSQL,
+elimina duplicados exactos y permite verificar la integridad. La Fase 6 guardará referencias.
+
+**D11. Se guardan la respuesta original y el DOM renderizado.** El original es la evidencia; el
+renderizado contiene lo generado por JavaScript. Son archivos distintos y trazables.
+
+**D12. El contenido ajeno se sirve como descarga.** `/bronze/{id}/content` usa
+`application/octet-stream` y `attachment` para que su HTML no se ejecute en el origen de la API.
+
+**D13. Un fallo de disco no descarta la extracción.** Se devuelve con el aviso `storage_error` y
+sin `bronze_id`. `Set-Cookie` no se guarda.
