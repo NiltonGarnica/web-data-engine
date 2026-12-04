@@ -6,8 +6,8 @@
 | 1 | Extractor con Lightpanda | Hecho |
 | 2 | Almacenamiento Bronze | Hecho |
 | 3 | Preprocesamiento y Silver | Hecho |
-| 4 | Pandas y Polars | Siguiente |
-| 5 | Benchmark Engine | Pendiente |
+| 4 | Pandas y Polars | Hecho |
+| 5 | Benchmark Engine | Siguiente |
 | 6 | PostgreSQL y migraciones | Pendiente |
 | 7 | Deduplicación | Pendiente |
 | 8 | TF-IDF, BM25 y ranking | Pendiente |

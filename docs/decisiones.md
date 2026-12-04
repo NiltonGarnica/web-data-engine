@@ -60,3 +60,16 @@ comparadas. Se necesita trazabilidad por regla. No se añaden dependencias.
 **D16. Fechas de tablas como texto ISO con tipo por columna.** Evita ambigüedad al releer JSON.
 
 **D17. Reprocesar crea otra versión Silver.** No sobrescribe y no se compara consigo misma.
+
+**D18. El contrato vive en la interfaz, no en cada motor.** Sin reglas comunes, la comparación de
+velocidad mediría resultados distintos.
+
+**D19. Esquema obligatorio en formatos de texto.** Cada motor infiere tipos de forma diferente.
+
+**D20. Pandas con tipos Arrow.** Nulos reales, y los enteros con nulos no pasan a decimal.
+
+**D21. Dependencias nuevas:** pandas y polars (motores a comparar), pyarrow (tipos, Parquet y
+JSONL de Pandas). NumPy llega a través de Pandas. DuckDB se evaluará en la Fase 5.
+
+**D22. Operaciones declarativas.** `PipelineSpec` describe la secuencia en datos validados, sin
+ejecutar código recibido, y la misma sirve para todos los motores.
