@@ -12,8 +12,8 @@
 | 7 | Deduplicación | Hecho |
 | 8 | TF-IDF, BM25 y ranking | Hecho |
 | 9 | Adaptive Context Optimizer | Hecho (sin mejora real; falta medir con un LLM) |
-| 10 | Capa Gold | Siguiente |
-| 11 | API REST completa | Pendiente |
+| 10 | Capa Gold | Hecho |
+| 11 | API REST completa | Siguiente |
 | 12 | Dashboard | Pendiente |
 | 13 | Dataset Builder | Pendiente |
 | 14 | Seguridad y pruebas de carga | Pendiente |
