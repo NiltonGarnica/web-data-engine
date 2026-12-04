@@ -135,3 +135,10 @@ motor y producido por el código ya verificado en la Fase 4.
 **D46. Trabajos en segundo plano dentro del proceso, sin Redis ni Celery.** Con un solo proceso de
 servidor basta; la sección «Tecnologías futuras» de la especificación los reserva para cuando haya
 una necesidad medible.
+
+**D47. Panel renderizado en el servidor (Jinja2 + HTMX).** Sin compilación de JavaScript; reutiliza
+los servicios de la API. Dependencias nuevas: jinja2 y python-multipart (formularios).
+
+**D48. Bibliotecas del navegador desde CDN con versión fija.** Evita guardar código de terceros en
+el repositorio; la CSP limita los orígenes. Alternativa si hace falta trabajar sin conexión:
+copiarlas en `app/static`.

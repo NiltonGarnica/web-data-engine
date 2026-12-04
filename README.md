@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 11 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 12 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -64,7 +64,7 @@ cambiar `DATABASE_URL`. En otra computadora se repiten los pasos: mismas tablas,
 uvicorn app.main:app --reload --loop asyncio:ProactorEventLoop
 ```
 
-En Windows `--loop` es obligatorio junto a `--reload` (decisión D5). Documentación interactiva
+En Windows `--loop` es obligatorio junto a `--reload` (decisión D5). Panel en <http://localhost:8000/ui> y documentación interactiva
 en <http://localhost:8000/docs>.
 
 | Método | Ruta | Función |
@@ -129,5 +129,6 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 - [Fase 9: optimización de contexto](docs/fase-9.md)
 - [Fase 10: Gold](docs/fase-10.md)
 - [Fase 11: API](docs/fase-11.md)
+- [Fase 12: dashboard](docs/fase-12.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)

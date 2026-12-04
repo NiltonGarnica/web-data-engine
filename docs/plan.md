@@ -14,8 +14,8 @@
 | 9 | Adaptive Context Optimizer | Hecho (sin mejora real; falta medir con un LLM) |
 | 10 | Capa Gold | Hecho |
 | 11 | API REST completa | Hecho |
-| 12 | Dashboard | Siguiente |
-| 13 | Dataset Builder | Pendiente |
+| 12 | Dashboard | Hecho |
+| 13 | Dataset Builder | Siguiente |
 | 14 | Seguridad y pruebas de carga | Pendiente |
 | 15 | Documentación y evaluación final | Pendiente |
 
