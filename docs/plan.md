@@ -17,10 +17,10 @@
 | 12 | Dashboard | Hecho |
 | 13 | Dataset Builder | Hecho |
 | 14 | Seguridad y pruebas de carga | Hecho |
-| 15 | Documentación y evaluación final | Siguiente |
+| 15 | Documentación y evaluación final | Hecho |
 
 Cada fase termina con pruebas superadas, resultados reales documentados y commits.
 
-## Pendiente de autorización
+## Pendiente
 
-- Recrear Lightpanda con `--block-private-networks` (D3) y `--cdp-max-message-size` (D4).
+Ver la [evaluación final](evaluacion-final.md#pendiente).

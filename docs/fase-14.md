@@ -1,7 +1,7 @@
 # Fase 14 — Seguridad y pruebas de carga
 
 Fecha: 2026-12-04 (hora local). Unitarias: **364 superadas** (19 de seguridad). PostgreSQL: **25**.
-Las 17 de integración con Lightpanda no se ejecutaron en esta fase: Docker estaba cerrado.
+Las 16 de integración con Lightpanda no se ejecutaron en esta fase: Docker estaba cerrado.
 
 ## Seguridad: estado de cada requisito
 
