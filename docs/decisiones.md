@@ -148,3 +148,12 @@ aparezca en entrenamiento y prueba. Coste: proporciones menos exactas con pocas 
 
 **D50. Los ejemplos de entrenamiento no se generan.** Solo se importan revisados; la generación con
 LLM se decidirá después del proyecto.
+
+**D51. Prompt injection: marcar, no borrar.** Borrar podría quitar contenido legítimo y daría una
+falsa sensación de seguridad.
+
+**D52. Límite de peticiones en memoria.** Suficiente para un proceso; Redis queda para cuando haya
+varios.
+
+**D53. Cachés de datos inmutables (Silver, recuentos e índices).** Medido con Locust: de 7 a 52
+peticiones por segundo con 50 usuarios. Dependencia de desarrollo nueva: locust.

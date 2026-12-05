@@ -1,7 +1,7 @@
 # Web Data Engine
 
 Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 13 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+**Estado: Fases 0 a 14 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
 
 ## Requisitos
 
@@ -101,7 +101,8 @@ Las extracciones se guardan en `data/bronze`; envía `"store": false` para evita
 
 Sin servidor: `python -m scripts.extraer https://www.python.org`
 
-La API no tiene autenticación: no la expongas fuera de tu equipo.
+La API no tiene autenticación: no la expongas fuera de tu equipo. Tiene límite de peticiones
+(`RATE_LIMIT_*` en `.env`).
 
 Comprobar que Pandas y Polars coinciden con tus documentos: `python -m scripts.comparar_motores`
 
@@ -133,5 +134,6 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 - [Fase 11: API](docs/fase-11.md)
 - [Fase 12: dashboard](docs/fase-12.md)
 - [Fase 13: datasets](docs/fase-13.md)
+- [Fase 14: seguridad y carga](docs/fase-14.md)
 - [Decisiones](docs/decisiones.md)
 - [Conceptos](docs/conceptos.md)
