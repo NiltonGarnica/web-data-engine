@@ -11,6 +11,7 @@ from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
 from app.services.datasets import DatasetService
+from app.services.llm import LLMService
 from app.services.search import SearchService
 from app.services.tasks import TaskManager
 
@@ -87,3 +88,10 @@ def get_datasets(request: Request) -> DatasetService:
 
 
 DatasetsDep = Annotated[DatasetService, Depends(get_datasets)]
+
+
+def get_llm(request: Request) -> LLMService:
+    return request.app.state.llm
+
+
+LLMDep = Annotated[LLMService, Depends(get_llm)]

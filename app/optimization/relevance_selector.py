@@ -100,9 +100,22 @@ class RelevanceSelector:
             for p in bm25.keys() | cosine.keys()
         }
 
-    def search(self, query: str, method: SearchMethod, top_k: int) -> tuple[list[Ranked], int]:
-        """(mejores resultados, total de fragmentos con alguna coincidencia)."""
+    def search(
+        self, query: str, method: SearchMethod, top_k: int, extra_queries: Sequence[str] = ()
+    ) -> tuple[list[Ranked], int]:
+        """(mejores resultados, total de fragmentos con alguna coincidencia).
+
+        Con `extra_queries`, cada consulta produce su propio orden y se fusionan con RRF.
+        """
         scores, lists = self.scores(query, method)
+        if extra_queries:
+            rankings = [rank(scores)]
+            for extra in extra_queries:
+                more, _ = self.scores(extra, method)
+                rankings.append(rank(more))
+            scores = reciprocal_rank_fusion(rankings)
+            lists = {"original": rankings[0], "reescritas": rank(
+                reciprocal_rank_fusion(rankings[1:]))}  # fmt: skip
         places = {name: {p: i for i, p in enumerate(order, 1)} for name, order in lists.items()}
         best = [
             Ranked(

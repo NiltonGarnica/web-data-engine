@@ -17,6 +17,9 @@ class SearchRequest(BaseModel):
     )
     silver_ids: list[UUID] | None = Field(None, min_length=1, max_length=500)
     include_duplicates: bool = False
+    rewrite: bool = Field(
+        False, description="Claude propone consultas alternativas (otras palabras, otro idioma)"
+    )
 
     @field_validator("query")
     @classmethod
@@ -51,3 +54,4 @@ class SearchResponse(BaseModel):
     index_ms: float
     search_ms: float
     warnings: list[str] = []
+    rewritten_queries: list[str] = []

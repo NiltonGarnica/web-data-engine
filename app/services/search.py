@@ -55,13 +55,16 @@ class SearchService:
         seen: set[str] = set()
         return [d for d in documents if not (d.text_hash in seen or seen.add(d.text_hash))]
 
-    def search(self, request: SearchRequest) -> SearchResponse:
+    def search(self, request: SearchRequest, extra_queries: Sequence[str] = ()) -> SearchResponse:
+        """`extra_queries`: consultas alternativas (por ejemplo, reescritas por Claude)."""
         start = time.perf_counter()
         selector = self._selector(request)
         indexed = time.perf_counter()
-        ranked, matched = selector.search(request.query, request.method, request.top_k)
+        ranked, matched = selector.search(
+            request.query, request.method, request.top_k, extra_queries
+        )
         finished = time.perf_counter()
-        warnings = [] if terms(request.query) else ["no_searchable_terms"]
+        warnings = [] if terms(request.query) or extra_queries else ["no_searchable_terms"]
         return SearchResponse(
             query=request.query,
             method=request.method,
@@ -87,4 +90,5 @@ class SearchService:
             index_ms=round((indexed - start) * 1000, 2),
             search_ms=round((finished - indexed) * 1000, 2),
             warnings=warnings,
+            rewritten_queries=list(extra_queries),
         )
