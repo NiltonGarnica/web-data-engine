@@ -58,7 +58,7 @@ Las pruebas de Lightpanda se repitieron con la versión final, después de repar
 
 | Tarea | Por qué no está hecha |
 |---|---|
-| Módulo LLM opcional | Decidido después del proyecto (reescritura de preguntas, evaluación de respuestas, borradores de datasets) |
+| Evaluar el módulo LLM con Claude | Implementado y probado con un cliente falso ([Módulo LLM](llm.md)); la evaluación real cuesta dinero y espera aprobación |
 | Embeddings locales | Mejorarían paráfrasis e idiomas; necesitan más de 1 GB de RAM |
 | Benchmark de 5 M registros | Necesita unos 8,5 GB libres |
 | Recrear Lightpanda con `--block-private-networks` | Requiere modificar un contenedor existente |
