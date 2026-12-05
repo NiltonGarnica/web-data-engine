@@ -7,11 +7,24 @@ from datetime import UTC, datetime
 
 _USERINFO = re.compile(r"(?<=://)[^/\s@]+@")
 _QUERY = re.compile(r"(https?://[^\s?#]+)\?[^\s#]*")
+_SECRETS = [
+    (re.compile(r"(?i)\b(bearer|basic)\s+[a-z0-9._~+/=-]{8,}"), r"\1 [REDACTED]"),
+    (
+        re.compile(
+            r"(?i)\b(password|passwd|pwd|secret|token|api[_-]?key|contrase\w+)(\s*[=:]\s*)\S+"
+        ),
+        r"\1\2[REDACTED]",
+    ),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"), "[REDACTED]"),
+]
 
 
 def redact(text: str) -> str:
-    """Oculta credenciales y la query completa: puede contener tokens o datos personales."""
-    return _QUERY.sub(r"\1?[REDACTED]", _USERINFO.sub("[REDACTED]@", text))
+    """Oculta credenciales, claves y la query completa: puede contener tokens o datos personales."""
+    text = _QUERY.sub(r"\1?[REDACTED]", _USERINFO.sub("[REDACTED]@", text))
+    for pattern, replacement in _SECRETS:
+        text = pattern.sub(replacement, text)
+    return text
 
 
 class JsonFormatter(logging.Formatter):
