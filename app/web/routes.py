@@ -8,11 +8,13 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 
 from app.api.dependencies import (
     BronzeDep,
     CatalogDep,
     ContextDep,
+    DatasetsDep,
     GoldDep,
     PipelineDep,
     ScraperDep,
@@ -26,6 +28,7 @@ from app.medallion.pipeline import read_html, store_bronze
 from app.parsers.html_parser import parse_html
 from app.schemas.benchmark import BenchmarkConfig
 from app.schemas.context import ContextRequest
+from app.schemas.datasets import DocumentDatasetRequest
 from app.schemas.silver import CleaningRules
 from app.services.analytics import collect
 
@@ -428,3 +431,63 @@ async def start_benchmark(request: Request, tasks: TasksDep, size: int = Form(10
 @router.get("/partials/task/{task_id}", response_class=HTMLResponse)
 async def task_status(request: Request, task_id: UUID, tasks: TasksDep):
     return fragment(request, "partials/task.html", task=tasks.get(task_id))
+
+
+# ---------- Datasets ----------
+
+
+@router.get("/datasets", response_class=HTMLResponse)
+async def datasets_page(request: Request, datasets: DatasetsDep):
+    items = await asyncio.to_thread(datasets.store.list)
+    return page(
+        request,
+        "datasets.html",
+        "/ui/datasets",
+        "Datasets",
+        "Convierte documentos limpios en un dataset versionado. Entrenamiento, validación "
+        "y prueba nunca comparten fuente ni textos casi iguales.",
+        items=items,
+    )
+
+
+def _document_request(form) -> DocumentDatasetRequest:
+    return DocumentDatasetRequest(
+        name=form.get("name", ""),
+        description=form.get("description", ""),
+        unit=form.get("unit", "chunk"),
+        chunk_tokens=int(form.get("chunk_tokens") or 300),
+        filters={
+            "min_quality": float(form.get("min_quality") or 0),
+            "min_words": int(form.get("min_words") or 20),
+            "include_duplicates": form.get("include_duplicates") == "true",
+        },
+        rights={"license": form.get("license", ""), "confirmed": form.get("confirmed") == "true"},
+        group_by=form.get("group_by", "source"),
+    )
+
+
+async def _parse(request: Request):
+    form = await request.form()
+    try:
+        return _document_request(form), None
+    except (ValidationError, ValueError) as exc:
+        errors = exc.errors() if isinstance(exc, ValidationError) else [{"msg": str(exc)}]
+        return None, "; ".join(e["msg"].removeprefix("Value error, ") for e in errors[:3])
+
+
+@actions.post("/datasets/preview", response_class=HTMLResponse)
+async def dataset_preview(request: Request, datasets: DatasetsDep):
+    body, error = await _parse(request)
+    if error:
+        return fragment(request, "partials/message.html", text=error)
+    data = await asyncio.to_thread(datasets.preview, body)
+    return fragment(request, "partials/dataset_preview.html", data=data)
+
+
+@actions.post("/datasets", response_class=HTMLResponse)
+async def dataset_create(request: Request, datasets: DatasetsDep):
+    body, error = await _parse(request)
+    if error:
+        return fragment(request, "partials/message.html", text=error)
+    manifest = await asyncio.to_thread(datasets.create, body)
+    return fragment(request, "partials/dataset_created.html", manifest=manifest)

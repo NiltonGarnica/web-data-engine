@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_30rem]">
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Nuevo dataset documental</h2>
+    <form class="grid gap-3 md:grid-cols-2" hx-target="#outcome">
+      <div><label for="name" class="block mb-1">Nombre</label>
+        <input id="name" name="name" class="field code" required pattern="[a-z0-9][a-z0-9_-]{0,63}" placeholder="postgres-docs">
+        <p class="muted text-sm">Minúsculas, números, - y _. Repetir el nombre crea una versión nueva.</p></div>
+      <div><label for="unit" class="block mb-1">Cada registro es</label>
+        <select id="unit" name="unit" class="field">
+          <option value="chunk">Una sección (hasta N tokens)</option>
+          <option value="document">Un documento entero</option>
+        </select></div>
+      <div><label for="chunk_tokens" class="block mb-1">Tokens por sección</label>
+        <input id="chunk_tokens" name="chunk_tokens" type="number" value="300" min="20" max="8000" class="field"></div>
+      <div><label for="min_quality" class="block mb-1">Calidad mínima (0 a 1)</label>
+        <input id="min_quality" name="min_quality" type="number" step="0.05" value="0.5" min="0" max="1" class="field"></div>
+      <div><label for="min_words" class="block mb-1">Palabras mínimas</label>
+        <input id="min_words" name="min_words" type="number" value="20" min="0" class="field"></div>
+      <div><label for="group_by" class="block mb-1">No separar entre divisiones</label>
+        <select id="group_by" name="group_by" class="field">
+          <option value="source">Textos de la misma página</option>
+          <option value="domain">Textos del mismo sitio</option>
+        </select></div>
+      <label class="flex items-center gap-2 md:col-span-2"><input type="checkbox" name="include_duplicates" value="true"> Incluir documentos duplicados</label>
+      <div class="md:col-span-2"><label for="license" class="block mb-1">Licencia o permiso de las fuentes</label>
+        <input id="license" name="license" class="field" required placeholder="p. ej. PostgreSQL License, CC-BY-4.0"></div>
+      <label class="flex items-start gap-2 md:col-span-2"><input type="checkbox" name="confirmed" value="true" required class="mt-1">
+        Confirmo que puedo usar el contenido de estas fuentes para este fin.</label>
+      <div class="md:col-span-2 flex gap-3">
+        <button class="button-quiet" hx-post="/ui/datasets/preview">Previsualizar</button>
+        <button class="button" hx-post="/ui/datasets">Crear dataset</button>
+      </div>
+    </form>
+    <div id="outcome" class="mt-5" aria-live="polite"></div>
+  </section>
+  <section class="panel p-5">
+    <h2 class="font-semibold mb-3">Datasets creados</h2>
+    {% if items %}
+    <ul class="grid gap-4">
+      {% for d in items %}
+      <li>
+        <div class="font-medium">{{ d.name }} v{{ d.version }} <span class="muted text-sm">({{ {'document': 'documental', 'instruction': 'instrucciones', 'conversation': 'conversacional'}[d.kind] }})</span></div>
+        <div class="muted text-sm">Entrenamiento {{ d.counts.train|num }}, validación {{ d.counts.validation|num }}, prueba {{ d.counts.test|num }}. Licencia: {{ d.license }}</div>
+        <div class="text-sm flex gap-3 mt-1">Descargar:
+          {% for f in ["jsonl", "parquet", "json", "csv"] if not (f == "csv" and d.kind == "conversation") %}<a href="/datasets/{{ d.id }}/export?format={{ f }}">{{ f }}</a>{% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Todavía no hay datasets. Crea el primero con el formulario.</p>
+    {% endif %}
+    <p class="muted text-sm mt-4">Los datasets de instrucciones y conversacionales se crean con <code>POST /datasets</code> a partir de ejemplos revisados; el motor no inventa respuestas.</p>
+  </section>
+</div>
+{% endblock %}

@@ -21,7 +21,7 @@
         <p class="muted text-sm">De la web a contexto para IA</p>
       </div>
       <nav class="nav pb-4" aria-label="Secciones">
-        {% for href, label in [("/ui", "Extraer"), ("/ui/medallion", "Medallion"), ("/ui/context", "Contexto"), ("/ui/analytics", "Analítica"), ("/ui/benchmark", "Benchmark")] %}
+        {% for href, label in [("/ui", "Extraer"), ("/ui/medallion", "Medallion"), ("/ui/context", "Contexto"), ("/ui/analytics", "Analítica"), ("/ui/benchmark", "Benchmark"), ("/ui/datasets", "Datasets")] %}
         <a href="{{ href }}" {% if href == active %}aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>

@@ -1,0 +1,10 @@
+<p>Saldrían {{ data.records|num }} registros: {{ data.counts.train|num }} de entrenamiento, {{ data.counts.validation|num }} de validación y {{ data.counts.test|num }} de prueba.</p>
+<p class="muted text-sm">{{ data.rejected }} documentos descartados por los filtros y {{ data.duplicates_removed }} textos repetidos eliminados.</p>
+{% if data.examples %}
+<table class="data mt-3">
+  <thead><tr><th>División</th><th>Texto</th><th class="num">Calidad</th></tr></thead>
+  <tbody>{% for r in data.examples %}<tr><td>{{ r.split }}</td><td>{{ r.content.text[:220] }}{% if r.content.text|length > 220 %}…{% endif %}<div class="muted text-sm">{{ r.content.source }}</div></td><td class="num">{{ r.quality_score|num(2) }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}
+<p class="muted">Ningún texto cumple los filtros. Baja la calidad o las palabras mínimas.</p>
+{% endif %}

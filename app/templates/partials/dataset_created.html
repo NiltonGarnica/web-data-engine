@@ -1,0 +1,5 @@
+{% set m = manifest %}
+<p class="state-ok">Creado {{ m.name }} v{{ m.version }}: {{ m.counts.train|num }} de entrenamiento, {{ m.counts.validation|num }} de validación y {{ m.counts.test|num }} de prueba.</p>
+<p class="muted text-sm">{{ m.sources|length }} fuentes, {{ m.total_tokens|num }} tokens aproximados, {{ m.duplicates_removed }} repetidos eliminados, {{ m.near_duplicates_grouped }} grupos unidos por textos casi iguales.{% if m.storage_warnings %} No se pudo registrar en la base de datos; <code>python -m scripts.sincronizar</code> lo hará.{% endif %}</p>
+{% for w in m.warnings %}<p class="state-bad text-sm">{{ w }}.</p>{% endfor %}
+<p class="text-sm mt-2 flex gap-3">Descargar: {% for f in ["jsonl", "parquet", "json", "csv"] %}<a href="/datasets/{{ m.id }}/export?format={{ f }}">{{ f }}</a>{% endfor %}</p>

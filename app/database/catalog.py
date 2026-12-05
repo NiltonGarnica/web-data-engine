@@ -10,7 +10,7 @@ from uuid import UUID
 
 from app.core.exceptions import DatabaseError, EngineError
 from app.database.connection import Database
-from app.database.repositories import benchmarks, documents, gold, jobs
+from app.database.repositories import benchmarks, datasets, documents, gold, jobs
 from app.medallion.bronze import BronzeStore
 from app.medallion.silver import SilverStore
 from app.schemas.benchmark import BenchmarkReport
@@ -44,6 +44,11 @@ class Catalog:
         with self.database.session() as session:
             gold.save_gold(session, record)
 
+    def record_dataset(self, manifest, records, root) -> None:
+        path = f"datasets/{manifest.name}/v{manifest.version}"
+        with self.database.session() as session:
+            datasets.save_dataset(session, manifest, records, path)
+
     def set_bronze_status(self, document_id: UUID, status: str) -> None:
         with self.database.session() as session:
             documents.set_bronze_status(session, document_id, status)
@@ -69,7 +74,12 @@ class Catalog:
         }
 
     def sync(
-        self, bronze: BronzeStore, silver: SilverStore, benchmark_dir=None, gold_store=None
+        self,
+        bronze: BronzeStore,
+        silver: SilverStore,
+        benchmark_dir=None,
+        gold_store=None,
+        dataset_store=None,
     ) -> SyncReport:
         """Reconstruye el indice desde los archivos. Un registro danado no detiene al resto."""
         current, expected = self.database.revision()
@@ -122,4 +132,16 @@ class Catalog:
                 report.errors.append(f"gold {identifier}: {exc.code}")
                 continue
             report.gold += attempt(f"gold {identifier}", lambda s, g=item: gold.save_gold(s, g))
+        for summary in dataset_store.list() if dataset_store else []:
+            try:
+                manifest = dataset_store.get(summary.id)
+                records = dataset_store.records(summary.id)
+            except (EngineError, OSError, ValueError):
+                report.errors.append(f"dataset {summary.id}: ilegible")
+                continue
+            path = f"datasets/{manifest.name}/v{manifest.version}"
+            report.datasets += attempt(
+                f"dataset {summary.id}",
+                lambda s, m=manifest, r=records, p=path: datasets.save_dataset(s, m, r, p),
+            )
         return report

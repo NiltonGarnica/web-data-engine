@@ -10,6 +10,7 @@ from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
+from app.services.datasets import DatasetService
 from app.services.search import SearchService
 from app.services.tasks import TaskManager
 
@@ -79,3 +80,10 @@ def get_tasks(request: Request) -> TaskManager:
 
 
 TasksDep = Annotated[TaskManager, Depends(get_tasks)]
+
+
+def get_datasets(request: Request) -> DatasetService:
+    return request.app.state.datasets
+
+
+DatasetsDep = Annotated[DatasetService, Depends(get_datasets)]

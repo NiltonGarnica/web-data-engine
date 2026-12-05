@@ -23,4 +23,5 @@ class SyncReport(BaseModel):
     silver: int = 0
     benchmarks: int = 0
     gold: int = 0
+    datasets: int = 0
     errors: list[str] = []

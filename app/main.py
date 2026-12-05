@@ -12,6 +12,7 @@ from app.api.routes import (
     benchmark,
     bronze,
     context,
+    datasets,
     gold,
     health,
     jobs,
@@ -25,12 +26,14 @@ from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
 from app.database.catalog import Catalog
 from app.database.connection import Database
+from app.datasets.exporter import DatasetStore
 from app.medallion.bronze import BronzeStore
 from app.medallion.gold import GoldStore
 from app.medallion.pipeline import ProcessingPipeline
 from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
+from app.services.datasets import DatasetService
 from app.services.search import SearchService
 from app.services.tasks import TaskManager
 from app.web import routes as web
@@ -52,6 +55,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.database_url is not None:
         database = Database(settings.database_url.get_secret_value())
     app.state.catalog = Catalog(database) if database else None
+    app.state.datasets = DatasetService(
+        DatasetStore(settings.data_directory), app.state.search, app.state.catalog
+    )
     app.state.pipeline = ProcessingPipeline(app.state.bronze, app.state.silver, app.state.catalog)
     yield
     await app.state.tasks.close()
@@ -74,6 +80,7 @@ app.include_router(gold.router)
 app.include_router(tasks.router)
 app.include_router(analytics.router)
 app.include_router(benchmark.router)
+app.include_router(datasets.router)
 app.include_router(web.router)
 app.include_router(web.actions)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
