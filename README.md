@@ -155,3 +155,7 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 - [Fase 13: datasets](docs/fase-13.md)
 - [Fase 14: seguridad y carga](docs/fase-14.md)
 - [Decisiones](docs/decisiones.md)
+
+## Licencia
+
+[MIT](LICENSE)
