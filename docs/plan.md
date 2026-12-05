@@ -15,8 +15,8 @@
 | 10 | Capa Gold | Hecho |
 | 11 | API REST completa | Hecho |
 | 12 | Dashboard | Hecho |
-| 13 | Dataset Builder | Siguiente |
-| 14 | Seguridad y pruebas de carga | Pendiente |
+| 13 | Dataset Builder | Hecho |
+| 14 | Seguridad y pruebas de carga | Siguiente |
 | 15 | Documentación y evaluación final | Pendiente |
 
 Cada fase termina con pruebas superadas, resultados reales documentados y commits.

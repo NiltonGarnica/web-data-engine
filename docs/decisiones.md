@@ -142,3 +142,9 @@ los servicios de la API. Dependencias nuevas: jinja2 y python-multipart (formula
 **D48. Bibliotecas del navegador desde CDN con versión fija.** Evita guardar código de terceros en
 el repositorio; la CSP limita los orígenes. Alternativa si hace falta trabajar sin conexión:
 copiarlas en `app/static`.
+
+**D49. División por grupos, no por registro.** Evita que una misma fuente o un texto casi igual
+aparezca en entrenamiento y prueba. Coste: proporciones menos exactas con pocas fuentes.
+
+**D50. Los ejemplos de entrenamiento no se generan.** Solo se importan revisados; la generación con
+LLM se decidirá después del proyecto.
