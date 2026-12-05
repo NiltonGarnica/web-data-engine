@@ -8,6 +8,8 @@ import pytest
 
 # Las pruebas nunca usan la base de datos del .env del usuario.
 os.environ["DATABASE_URL"] = ""
+# Las pruebas hacen muchas peticiones seguidas; las del limite lo activan a mano.
+os.environ["RATE_LIMIT_ENABLED"] = "false"
 
 from app.config import Settings
 

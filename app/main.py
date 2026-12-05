@@ -24,6 +24,7 @@ from app.api.routes import (
 from app.config import get_settings
 from app.core.exceptions import EngineError
 from app.core.logging import configure_logging
+from app.core.rate_limit import RateLimiter
 from app.database.catalog import Catalog
 from app.database.connection import Database
 from app.datasets.exporter import DatasetStore
@@ -44,6 +45,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
     app.state.settings = settings
+    app.state.rate_limiter = (
+        RateLimiter(
+            settings.rate_limit_per_minute,
+            settings.rate_limit_burst,
+            settings.rate_limit_expensive_per_minute,
+            settings.rate_limit_expensive_burst,
+        )
+        if settings.rate_limit_enabled
+        else None
+    )
     app.state.tasks = TaskManager()
     app.state.scraper = Scraper(settings)
     app.state.bronze = BronzeStore(settings.data_directory)
@@ -93,6 +104,29 @@ CSP = (
     "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; "
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
+
+
+@app.middleware("http")
+async def limits(request: Request, call_next):
+    """Tamano maximo de peticion y limite de peticiones por cliente."""
+    settings = get_settings()
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > settings.max_request_bytes:
+        return JSONResponse(
+            {"error": {"code": "request_too_large", "message": "Peticion demasiado grande"}},
+            status_code=413,
+        )
+    limiter = getattr(app.state, "rate_limiter", None)
+    if limiter is not None and request.url.path not in {"/health", "/health/browser"}:
+        client = request.client.host if request.client else "desconocido"
+        wait = limiter.take(client, limiter.kind(request.method, request.url.path))
+        if wait:
+            return JSONResponse(
+                {"error": {"code": "rate_limited", "message": "Demasiadas peticiones"}},
+                status_code=429,
+                headers={"Retry-After": str(max(1, round(wait)))},
+            )
+    return await call_next(request)
 
 
 @app.middleware("http")

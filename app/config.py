@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     data_directory: Path = Path("./data")
     # Sin base de datos, el motor trabaja solo con archivos.
     database_url: SecretStr | None = None
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: float = Field(600, gt=0)
+    rate_limit_burst: int = Field(120, ge=1)
+    rate_limit_expensive_per_minute: float = Field(20, gt=0)
+    rate_limit_expensive_burst: int = Field(10, ge=1)
+    max_request_bytes: int = Field(20_000_000, ge=1_000)
     log_level: str = "INFO"
 
     @field_validator("database_url", mode="before")
