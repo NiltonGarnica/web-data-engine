@@ -1,7 +1,11 @@
 """Construye un contexto reducido y trazable para un LLM."""
 
+import threading
 import time
+from collections import OrderedDict
+from uuid import UUID
 
+from app.core.injection import neutralize, scan
 from app.medallion.bronze import BronzeStore
 from app.medallion.pipeline import read_html
 from app.optimization.context_optimizer import (
@@ -32,20 +36,51 @@ class ContextService:
         self._search = search
         self._bronze = bronze
         self.counter = counter or ApproximateCounter()
+        # Los documentos Silver no cambian: sus recuentos y su indice se pueden reutilizar.
+        self._lock = threading.Lock()
+        self._token_cache: dict[UUID, tuple[int, int, int]] = {}
+        self._index_cache: OrderedDict[tuple, tuple[RelevanceSelector, list[int]]] = OrderedDict()
 
-    def _stages(self, documents: list[SilverDocument], everything: list[SilverDocument]) -> dict:
-        count = self.counter.count
-        html = text = 0
-        for document in everything:
+    def _document_tokens(self, document: SilverDocument) -> tuple[int, int, int]:
+        """(HTML original, texto visible, limpio). Se calcula una vez por documento."""
+        cached = self._token_cache.get(document.id)
+        if cached is None:
+            count = self.counter.count
             record = self._bronze.get(document.bronze_document_id)
             source = read_html(self._bronze, record)
-            html += count(source)
-            text += count(parse_html(source, record.final_url).text)
+            text = parse_html(source, record.final_url).text
+            cached = (count(source), count(text), count(document.cleaned_text))
+            if len(self._token_cache) > 50_000:
+                self._token_cache.clear()
+            self._token_cache[document.id] = cached
+        return cached
+
+    def _index(self, documents: list[SilverDocument], chunk_tokens: int):
+        """Indice y coste en tokens de cada fragmento; no dependen de la pregunta."""
+        key = (tuple(d.id for d in documents), chunk_tokens)
+        with self._lock:
+            if key in self._index_cache:
+                self._index_cache.move_to_end(key)
+                return self._index_cache[key]
+        selector = RelevanceSelector(documents, "heading", chunk_tokens, count=self.counter.count)
+        # Se reserva el peor caso de cabecera (numero de dos cifras).
+        costs = [
+            self.counter.count(f"{header(99, p.document, p.chunk.heading_path)}\n{p.chunk.text}")
+            for p in selector.passages
+        ]
+        with self._lock:
+            self._index_cache[key] = (selector, costs)
+            while len(self._index_cache) > 8:
+                self._index_cache.popitem(last=False)
+        return selector, costs
+
+    def _stages(self, documents: list[SilverDocument], everything: list[SilverDocument]) -> dict:
+        totals = [self._document_tokens(d) for d in everything]
         return {
-            "raw_html": html,
-            "visible_text": text,
-            "cleaned": sum(count(d.cleaned_text) for d in everything),
-            "deduplicated": sum(count(d.cleaned_text) for d in documents),
+            "raw_html": sum(t[0] for t in totals),
+            "visible_text": sum(t[1] for t in totals),
+            "cleaned": sum(t[2] for t in totals),
+            "deduplicated": sum(self._document_tokens(d)[2] for d in documents),
         }
 
     def choose(
@@ -55,25 +90,18 @@ class ContextService:
         weights: Weights = DEFAULT_WEIGHTS,
     ) -> tuple[RelevanceSelector, list[Candidate], int]:
         """(indice, elegidos, numero de candidatos). Sin E/S: se puede evaluar aparte."""
-        selector = RelevanceSelector(
-            documents, "heading", request.chunk_tokens, count=self.counter.count
-        )
+        selector, costs = self._index(documents, request.chunk_tokens)
         relevance = selector.relevance(request.query)
-        candidates = []
-        for position, passage in enumerate(selector.passages):
-            text = passage.chunk.text
-            # Se reserva el peor caso de cabecera (numero de dos cifras).
-            cost = self.counter.count(f"{header(99, passage.document, passage.chunk.heading_path)}"
-                                      f"\n{text}")  # fmt: skip
-            candidates.append(
-                make_candidate(
-                    position,
-                    text,
-                    cost,
-                    relevance.get(position, 0.0),
-                    passage.document.quality.score,
-                )  # fmt: skip
+        candidates = [
+            make_candidate(
+                position,
+                passage.chunk.text,
+                costs[position],
+                relevance.get(position, 0.0),
+                passage.document.quality.score,
             )
+            for position, passage in enumerate(selector.passages)
+        ]
         chosen = select(candidates, request.budget_tokens, request.method, weights)
         return selector, chosen, len(candidates)
 
@@ -86,7 +114,9 @@ class ContextService:
         for number, item in enumerate(chosen, start=1):
             passage = selector.passages[item.position]
             path = passage.chunk.heading_path
-            parts.append(f"{header(number, passage.document, path)}\n{passage.chunk.text}")
+            parts.append(
+                f"{header(number, passage.document, path)}\n{neutralize(passage.chunk.text)}"
+            )
             references.append(
                 Reference(
                     number=number,
@@ -98,6 +128,7 @@ class ContextService:
                     block_positions=list(passage.chunk.positions),
                     tokens=item.tokens,
                     relevance=round(item.relevance, 4),
+                    injection_flags=scan(passage.chunk.text),
                 )
             )
         context = "\n\n".join(parts)
@@ -118,6 +149,7 @@ class ContextService:
                     block_positions=list(range(len(d.blocks))),
                     tokens=self.counter.count(d.cleaned_text),
                     relevance=1.0,
+                    injection_flags=scan(d.cleaned_text),
                 )  # fmt: skip
                 for i, d in enumerate(documents, start=1)
             ]
@@ -140,13 +172,15 @@ class ContextService:
             candidates=candidates,
             whole_documents=whole_used,
             considered=[d.id for d in documents],
+            injection_warnings=sum(bool(r.injection_flags) for r in references),
             processing_ms=round((time.perf_counter() - start) * 1000, 2),
         )
 
 
 def _whole(documents: list[SilverDocument]) -> str:
     return "\n\n".join(
-        f"[{i}] {d.title or ''} ({d.url})\n{d.cleaned_text}" for i, d in enumerate(documents, 1)
+        f"[{i}] {d.title or ''} ({d.url})\n{neutralize(d.cleaned_text)}"
+        for i, d in enumerate(documents, 1)
     )
 
 
