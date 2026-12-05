@@ -1,7 +1,15 @@
 # Web Data Engine
 
-Motor de extracción y procesamiento de información web para sistemas de IA.
-**Estado: Fases 0 a 14 terminadas.** El resto está en [docs/plan.md](docs/plan.md).
+Motor de extracción y procesamiento de información web para sistemas de IA: extrae páginas con
+Lightpanda, conserva el original, lo limpia, detecta duplicados, busca lo relevante para una
+pregunta y prepara contexto reducido y datasets trazables.
+
+**Versión 1.0.0: las 16 fases están terminadas.** Qué se cumplió, qué no y qué falta:
+[evaluación final](docs/evaluacion-final.md).
+
+```text
+URL -> Lightpanda -> Bronze (original) -> Silver (limpio) -> búsqueda -> Gold (contexto) -> datasets
+```
 
 ## Requisitos
 
@@ -64,8 +72,10 @@ cambiar `DATABASE_URL`. En otra computadora se repiten los pasos: mismas tablas,
 uvicorn app.main:app --reload --loop asyncio:ProactorEventLoop
 ```
 
-En Windows `--loop` es obligatorio junto a `--reload` (decisión D5). Panel en <http://localhost:8000/ui> y documentación interactiva
-en <http://localhost:8000/docs>.
+En Windows `--loop` es obligatorio junto a `--reload` (decisión D5).
+
+- Panel: <http://localhost:8000/ui>
+- Documentación interactiva de la API: <http://localhost:8000/docs>
 
 | Método | Ruta | Función |
 |---|---|---|
@@ -118,6 +128,8 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 
 ## Documentación
 
+- [Evaluación final](docs/evaluacion-final.md)
+- [Conceptos y orden de lectura](docs/conceptos.md)
 - [Arquitectura](docs/arquitectura.md)
 - [Plan y pendientes](docs/plan.md)
 - [Fase 0: entorno](docs/fase-0.md)
@@ -136,4 +148,3 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 - [Fase 13: datasets](docs/fase-13.md)
 - [Fase 14: seguridad y carga](docs/fase-14.md)
 - [Decisiones](docs/decisiones.md)
-- [Conceptos](docs/conceptos.md)

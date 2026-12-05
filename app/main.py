@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         database.close()
 
 
-app = FastAPI(title="Web Data Engine", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Web Data Engine", version="1.0.0", lifespan=lifespan)
 # La API es local: rechazar otros Host impide que una web la alcance por DNS rebinding.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 app.include_router(health.router)
