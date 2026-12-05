@@ -16,6 +16,7 @@ from app.api.dependencies import (
     ContextDep,
     DatasetsDep,
     GoldDep,
+    LLMDep,
     PipelineDep,
     ScraperDep,
     SearchDep,
@@ -31,6 +32,7 @@ from app.schemas.context import ContextRequest
 from app.schemas.datasets import DocumentDatasetRequest
 from app.schemas.silver import CleaningRules
 from app.services.analytics import collect
+from app.services.llm import AnswerRequest
 
 TEMPLATES = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / "templates")
 
@@ -239,7 +241,9 @@ async def process(document_id: UUID, pipeline: PipelineDep):
 
 
 @router.get("/context", response_class=HTMLResponse)
-async def context_page(request: Request, search: SearchDep, silver_id: UUID | None = None):
+async def context_page(
+    request: Request, search: SearchDep, llm: LLMDep, silver_id: UUID | None = None
+):
     documents = await asyncio.to_thread(search.scope, None, False)
     return page(
         request,
@@ -250,6 +254,7 @@ async def context_page(request: Request, search: SearchDep, silver_id: UUID | No
         "fragmentos que mejor la responden y conserva su origen.",
         documents=documents,
         silver_id=silver_id,
+        llm_enabled=llm.enabled,
     )
 
 
@@ -491,3 +496,38 @@ async def dataset_create(request: Request, datasets: DatasetsDep):
         return fragment(request, "partials/message.html", text=error)
     manifest = await asyncio.to_thread(datasets.create, body)
     return fragment(request, "partials/dataset_created.html", manifest=manifest)
+
+
+# ---------- Respuestas con Claude ----------
+
+
+@actions.post("/answer", response_class=HTMLResponse)
+async def answer_with_claude(
+    request: Request,
+    llm: LLMDep,
+    query: str = Form(..., min_length=1, max_length=1000),
+    budget_tokens: int = Form(800, ge=50, le=200_000),
+    method: str = Form("mmr"),
+    silver_id: str = Form(""),
+):
+    if not llm.enabled:
+        return fragment(
+            request,
+            "partials/message.html",
+            text="Claude no está activado: pon LLM_ENABLED=true en .env.",
+        )
+    try:
+        body = AnswerRequest(
+            query=query,
+            budget_tokens=budget_tokens,
+            method=method,
+            store=False,
+            silver_ids=[UUID(silver_id)] if silver_id else None,
+        )
+    except ValueError:
+        return fragment(request, "partials/message.html", text="Revisa la pregunta y el método.")
+    try:
+        response, _ = await asyncio.to_thread(llm.answer, body)
+    except EngineError as exc:
+        return fragment(request, "partials/message.html", text=str(exc))
+    return fragment(request, "partials/answer_result.html", response=response)
