@@ -17,3 +17,4 @@ alembic>=1.14,<2
 psycopg[binary]>=3.2,<4
 jinja2>=3.1,<4
 python-multipart>=0.0.18
+anthropic>=2,<3

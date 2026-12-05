@@ -29,7 +29,8 @@
     </div>
     <div class="md:col-span-3 flex items-center gap-4">
       <button class="button">Seleccionar contexto</button>
-      <span id="working" class="htmx-indicator muted">Seleccionando…</span>
+      {% if llm_enabled %}<button class="button-quiet" hx-post="/ui/answer" hx-target="#result" hx-indicator="#working">Responder con Claude</button>{% endif %}
+      <span id="working" class="htmx-indicator muted">Trabajando…</span>
     </div>
   </form>
 </section>

@@ -3,7 +3,14 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.api.dependencies import BronzeDep, CatalogDep, PipelineDep, ScraperDep, SearchDep
+from app.api.dependencies import (
+    BronzeDep,
+    CatalogDep,
+    LLMDep,
+    PipelineDep,
+    ScraperDep,
+    SearchDep,
+)
 from app.core.exceptions import ScrapeFailedError
 from app.medallion.pipeline import store_bronze
 from app.schemas.search import SearchRequest, SearchResponse
@@ -30,9 +37,12 @@ async def search(
     bronze: BronzeDep,
     pipeline: PipelineDep,
     catalog: CatalogDep,
+    llm: LLMDep,
 ) -> SearchResponse:
     """Con `url`: extraer -> Bronze -> Silver -> fragmentos -> orden por relevancia."""
     if body.url is not None:
         silver_id = await extract_and_process(body.url, scraper, bronze, pipeline, catalog)
         body = body.model_copy(update={"silver_ids": [silver_id]})
+    if body.rewrite:
+        return await asyncio.to_thread(llm.search, body)
     return await asyncio.to_thread(service.search, body)

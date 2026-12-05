@@ -92,3 +92,11 @@ class ScrapeFailedError(EngineError):
 
 class BusyError(EngineError):
     code = "busy"
+
+
+class LLMError(EngineError):
+    code = "llm_error"
+
+
+class LLMRefusalError(EngineError):
+    code = "llm_refusal"

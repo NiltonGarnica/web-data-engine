@@ -104,6 +104,9 @@ En Windows `--loop` es obligatorio junto a `--reload` (decisión D5).
 | GET | /tasks/{id} | Estado de un trabajo en segundo plano |
 | POST, GET | /datasets | Crear y listar datasets |
 | GET | /datasets/{id}/export | Descargar un dataset |
+| GET | /health/llm | Estado del módulo LLM y tokens consumidos |
+| POST | /answer | Respuesta de Claude con citas (opcional) |
+| POST | /datasets/drafts | Borradores de ejemplos para revisar (opcional) |
 
 `/scrape/batch`, `/crawl` y `/process/batch` admiten `?background=true`.
 
@@ -115,6 +118,9 @@ La API no tiene autenticación: no la expongas fuera de tu equipo. Tiene límite
 (`RATE_LIMIT_*` en `.env`).
 
 Comprobar que Pandas y Polars coinciden con tus documentos: `python -m scripts.comparar_motores`
+
+`/answer`, `/datasets/drafts` y `"rewrite": true` en `/search` necesitan `LLM_ENABLED=true` y
+credenciales; sin ellas responden 503. Ver [Módulo LLM](docs/llm.md).
 
 Benchmarks: `python -m scripts.benchmark --sizes 1000 100000`. Cierra programas pesados antes.
 
@@ -129,6 +135,7 @@ pytest -m database      # con TEST_DATABASE_URL; crea y borra su propia base
 ## Documentación
 
 - [Evaluación final](docs/evaluacion-final.md)
+- [Módulo LLM opcional](docs/llm.md)
 - [Conceptos y orden de lectura](docs/conceptos.md)
 - [Arquitectura](docs/arquitectura.md)
 - [Plan y pendientes](docs/plan.md)

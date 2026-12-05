@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     rate_limit_expensive_per_minute: float = Field(20, gt=0)
     rate_limit_expensive_burst: int = Field(10, ge=1)
     max_request_bytes: int = Field(20_000_000, ge=1_000)
+    # Claude es opcional: sin LLM_ENABLED=true el motor no hace ninguna llamada.
+    llm_enabled: bool = False
+    llm_model: str = "claude-opus-5-5"
+    llm_judge_model: str = "claude-opus-5-5"
+    llm_timeout_seconds: float = Field(120, gt=0)
     log_level: str = "INFO"
 
     @field_validator("database_url", mode="before")

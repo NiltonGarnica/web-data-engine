@@ -157,3 +157,17 @@ varios.
 
 **D53. Cachés de datos inmutables (Silver, recuentos e índices).** Medido con Locust: de 7 a 52
 peticiones por segundo con 50 usuarios. Dependencia de desarrollo nueva: locust.
+
+**D54. Módulo LLM opcional y desactivado por defecto.** El motor no depende de un LLM; Claude
+solo se usa donde los métodos deterministas fallan (paráfrasis, otros idiomas, respuestas
+redactadas). Dependencia nueva: anthropic.
+
+**D55. Reescritura fusionada con RRF, no sustituida.** La consulta original conserva su orden y
+se fusiona con las reescritas; así una mala reescritura no borra un acierto literal.
+
+**D56. Borradores, no datasets.** Lo que genera el modelo queda con `verified: false` fuera del
+catálogo de datasets; mantiene D50: solo se publican ejemplos revisados por una persona.
+
+**D57. Juez separado y configurable.** `LLM_JUDGE_MODEL` permite usar otro modelo para evaluar y
+reducir el sesgo de que un modelo se puntúe a sí mismo.
+

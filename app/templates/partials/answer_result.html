@@ -1,0 +1,17 @@
+<section class="panel p-5 mb-6" style="border-top: 3px solid var(--gold)">
+  <h2 class="font-semibold mb-2">Respuesta de Claude</h2>
+  {% if response.insufficient_context %}<p class="state-bad text-sm mb-2">Las fuentes no bastan para responder del todo.</p>{% endif %}
+  <p class="whitespace-pre-wrap max-w-[75ch]">{{ response.answer }}</p>
+  {% if response.injection_warnings %}<p class="state-bad text-sm mt-3">{{ response.injection_warnings }} fuente(s) contenían posibles instrucciones ocultas; se trataron como datos.</p>{% endif %}
+  <p class="muted text-sm mt-3">{{ response.notice }} Modelo {{ response.model }}, {{ response.context_tokens|num }} tokens de contexto, {{ (response.processing_ms / 1000)|num(1) }} s.</p>
+</section>
+{% if response.references %}
+<section class="panel p-5">
+  <h2 class="font-semibold mb-3">Fuentes citadas</h2>
+  <ul class="grid gap-2">
+    {% for r in response.references %}
+    <li>[{{ r.number }}] <a href="/ui/medallion?id={{ r.bronze_id }}">{{ r.heading_path|join(" > ") or r.title or r.url }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

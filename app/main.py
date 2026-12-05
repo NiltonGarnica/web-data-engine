@@ -16,6 +16,7 @@ from app.api.routes import (
     gold,
     health,
     jobs,
+    llm,
     processing,
     scraping,
     search,
@@ -35,6 +36,7 @@ from app.medallion.silver import SilverStore
 from app.scraping.scraper import Scraper
 from app.services.context import ContextService
 from app.services.datasets import DatasetService
+from app.services.llm import LLMService
 from app.services.search import SearchService
 from app.services.tasks import TaskManager
 from app.web import routes as web
@@ -62,6 +64,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.gold = GoldStore(settings.data_directory)
     app.state.search = SearchService(app.state.silver)
     app.state.context = ContextService(app.state.search, app.state.bronze)
+    client = None
+    if settings.llm_enabled:
+        from app.llm.client import ClaudeClient
+
+        client = ClaudeClient(timeout=settings.llm_timeout_seconds)
+    app.state.llm = LLMService(
+        client, settings.llm_model, settings.llm_judge_model, app.state.search,
+        app.state.context, settings.data_directory,
+    )  # fmt: skip
     database = None
     if settings.database_url is not None:
         database = Database(settings.database_url.get_secret_value())
@@ -92,6 +103,7 @@ app.include_router(tasks.router)
 app.include_router(analytics.router)
 app.include_router(benchmark.router)
 app.include_router(datasets.router)
+app.include_router(llm.router)
 app.include_router(web.router)
 app.include_router(web.actions)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
@@ -150,6 +162,8 @@ _STATUS = {
     "not_configured": 503,
     "scrape_failed": 502,
     "busy": 409,
+    "llm_error": 502,
+    "llm_refusal": 422,
 }
 
 
