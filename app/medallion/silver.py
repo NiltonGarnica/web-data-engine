@@ -90,6 +90,7 @@ class SilverStore:
             Path(data_directory) / "silver" / "documents", SilverDocument
         )
         self._index: DuplicateIndex | None = None
+        self._cache: dict[UUID, SilverDocument] = {}
 
     def _loaded_index(self) -> DuplicateIndex:
         if self._index is None:
@@ -116,22 +117,30 @@ class SilverStore:
             }
         )
         self._records.put(document.id, document)
+        self._cache[document.id] = document
         index.add(
             document.id, document.bronze_document_id, document.cleaned_text, document.duplicate_of
         )
         return document
 
     def get(self, document_id: UUID) -> SilverDocument:
-        return self._records.get(document_id)
+        """Los documentos Silver son inmutables: se guardan en memoria tras la primera lectura."""
+        cached = self._cache.get(document_id)
+        if cached is None:
+            cached = self._records.get(document_id)
+            if len(self._cache) > 20_000:
+                self._cache.clear()
+            self._cache[document_id] = cached
+        return cached
 
     def all(self) -> tuple[SilverDocument, ...]:
-        return tuple(sorted(self._records.all(), key=lambda d: d.created_at))
+        return tuple(sorted((self.get(i) for i in self.ids()), key=lambda d: d.created_at))
 
     def ids(self) -> tuple[UUID, ...]:
         return tuple(self._records.ids())
 
     def list(self, limit: int = 50, offset: int = 0, bronze_id: UUID | None = None) -> SilverPage:
-        records = [r for r in self._records.all() if bronze_id in (None, r.bronze_document_id)]
+        records = [r for r in self.all() if bronze_id in (None, r.bronze_document_id)]
         records.sort(key=lambda r: r.created_at, reverse=True)
         return SilverPage(
             total=len(records), items=[summarize(r) for r in records[offset : offset + limit]]
