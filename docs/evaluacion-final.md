@@ -8,12 +8,12 @@ Fecha: 2026-12-04 (hora local). Versión 1.0.0.
 |---|---|---|
 | Unitarias | 364 superadas | Fase 15 |
 | PostgreSQL real (base temporal) | 25 superadas | Fase 14 |
-| Integración con Lightpanda | 16 superadas | Fase 9; después Docker estuvo cerrado |
+| Integración con Lightpanda | 16 superadas | Tras la Fase 15, con la versión 1.0.0 |
 | Mutaciones (código roto a propósito) | 27 de 29 detectadas; las 2 que sobrevivieron dieron pruebas nuevas | Fases 4, 5, 7, 8 y 9 |
 | Carga con Locust | 0 fallos con 50 usuarios | Fase 14 |
 
-Las pruebas de Lightpanda no se han repetido tras las Fases 10 a 15. Esas fases no tocan la
-extracción, pero conviene ejecutarlas con Docker abierto: `pytest -m integration`.
+Las pruebas de Lightpanda se repitieron con la versión final, después de reparar Docker (ver
+«Incidentes»).
 
 ## Criterios de éxito
 
@@ -47,13 +47,17 @@ extracción, pero conviene ejecutarlas con Docker abierto: `pytest -m integratio
   poca memoria libre y sin reproducirse después. Si vuelven a aparecer fallos aleatorios, conviene
   revisar la estabilidad del equipo (por ejemplo, actualizar la BIOS y el microcódigo de la CPU).
   Es una hipótesis, no un diagnóstico.
+- **Docker no arrancaba** tras un apagado brusco del equipo: el diario del disco de datos de Docker
+  (`docker_data.vhdx`, ext4) tenía bloques corruptos. Se copió el disco como respaldo (SHA-256
+  verificado), se reparó con `e2fsck` y una segunda pasada lo dio por limpio. Todos los contenedores
+  y la base del proyecto (17 documentos, 1.124 bloques) se conservaron; después se aplicó la
+  migración 0002. Lección: apagar Windows de forma normal; un corte durante una escritura puede
+  dañar los discos virtuales de WSL.
 
 ## Pendiente
 
 | Tarea | Por qué no está hecha |
 |---|---|
-| Ejecutar `pytest -m integration` | Docker cerrado desde la Fase 10 |
-| `alembic upgrade head` en el PostgreSQL de Docker | Tiene la migración 0001; la 0002 llegó con Docker cerrado |
 | Módulo LLM opcional | Decidido después del proyecto (reescritura de preguntas, evaluación de respuestas, borradores de datasets) |
 | Embeddings locales | Mejorarían paráfrasis e idiomas; necesitan más de 1 GB de RAM |
 | Benchmark de 5 M registros | Necesita unos 8,5 GB libres |
