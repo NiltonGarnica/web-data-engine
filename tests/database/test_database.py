@@ -374,3 +374,28 @@ async def test_gold_con_varias_fuentes(env, database, tmp_path):
     with database.engine.begin() as connection:
         connection.execute(text("DELETE FROM silver_documents"))
     assert count(database, GoldResultSource) == count(database, GoldRow) == 0
+
+
+async def test_datasets_registrados_y_protegen_sus_fuentes(env, database, tmp_path):
+    from app.database.models import Dataset as DatasetRow
+    from app.datasets.exporter import DatasetStore
+    from app.schemas.datasets import DocumentDatasetRequest
+    from app.services.datasets import DatasetService
+    from app.services.search import SearchService
+
+    catalog, bronze, silver, pipeline = env
+    result = await store_bronze(bronze, scraped(), catalog)
+    pipeline.process(result.bronze_id, RULES)
+    store = DatasetStore(tmp_path)
+    service = DatasetService(store, SearchService(silver), catalog)
+    rights = {"license": "CC0", "confirmed": True}
+    manifest = service.create(DocumentDatasetRequest(name="d", rights=rights))
+    assert manifest.storage_warnings == []
+    assert count(database, DatasetRecord) == sum(manifest.counts.values()) > 0
+    with database.session() as session:
+        assert session.get(DatasetRow, manifest.id).file_path == "datasets/d/v1"
+    report = catalog.sync(bronze, silver, dataset_store=store)
+    assert report.datasets == 1 and report.errors == []
+    assert count(database, DatasetRecord) == sum(manifest.counts.values())
+    with pytest.raises(IntegrityError), database.engine.begin() as connection:
+        connection.execute(text("DELETE FROM silver_documents"))
